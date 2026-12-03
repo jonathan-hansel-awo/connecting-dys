@@ -26,11 +26,10 @@ export function PathsToBelongingSection({ embedded = false }: { embedded?: boole
     <div className={embedded ? "paths-inner" : "wrap"}>
       <div className="paths-intro source-section">
         <div className="copy-panel panel-blue">
-        <p className="eyebrow">A little journey, if you like</p>
-        <h2 id="paths-title">Paths to Belonging</h2>
-        <p>Discover a way, make connections and create a little network of your own. Three short chapters, at your pace. No timer or score.</p>
-        </div><div className="copy-panel panel-amber"><p>Pause here to play, or keep scrolling. You can skip a chapter whenever you like.</p>
-</div>
+          <p className="eyebrow">A little journey, if you like</p>
+          <h2 id="paths-title">Paths to Belonging</h2>
+          <p>Discover a way, make connections and create a little network of your own. Three short chapters, at your pace. No timer or score.</p>
+        </div>
         <noscript><p>The puzzle controls need JavaScript. You can still explore the picture and use every contact and support link.</p></noscript>
       </div>
       <JourneyBoundary><Journey /></JourneyBoundary>
