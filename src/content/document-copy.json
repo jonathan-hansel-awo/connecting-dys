@@ -1,0 +1,169 @@
+{
+  "work-intro": {
+    "title": "What We Do",
+    "blocks": [
+      {"type": "paragraph", "text": "Creating opportunities to connect, share and discover."},
+      {"type": "paragraph", "text": "At Connecting DYS, we are building opportunities for young people and families to come together, form relationships, exchange experiences and explore different interests."},
+      {"type": "paragraph", "text": "Our work brings people together through social connection, shared activities, accessible information and community participation."}
+    ]
+  },
+  "work-1": {
+    "title": "1. Creating Opportunities for Connection",
+    "blocks": [
+      {"type": "paragraph", "text": "We aim to create welcoming social spaces where young people can meet others, build friendships, spend time together and develop a sense of belonging."}
+    ]
+  },
+  "work-2": {
+    "title": "2. Exploring Interests and Activities",
+    "blocks": [
+      {"type": "paragraph", "text": "We want young people to have opportunities to try different things, express themselves and discover interests they may not have explored before. This may include creative arts, music, practical activities, games, technology and other shared experiences."}
+    ]
+  },
+  "work-3": {
+    "title": "3. Sharing Experiences and Perspectives",
+    "blocks": [
+      {"type": "paragraph", "text": "We encourage opportunities for young people to exchange experiences, ideas and perspectives. We believe everyone has something to contribute and that learning from one another can help build understanding and connection."}
+    ]
+  },
+  "work-4": {
+    "title": "4. Bringing Families and Carers Together",
+    "blocks": [
+      {"type": "paragraph", "text": "We aim to create opportunities for parents, guardians and carers to meet, share experiences, access information and learn from one another. We recognise that families are an important part of the wider DYS community."}
+    ]
+  },
+  "work-5": {
+    "title": "5. Making DYS Information More Accessible",
+    "blocks": [
+      {"type": "paragraph", "text": "We want to make information about Dyslexia, Dyspraxia, Dyscalculia and Dysgraphia easier to understand and access. Through educational resources and awareness activities, we aim to encourage greater understanding of the different ways people experience DYS."}
+    ]
+  },
+  "work-6": {
+    "title": "6. Giving Our Community a Voice",
+    "blocks": [
+      {"type": "paragraph", "text": "We want young people and families to contribute to the development of Connecting DYS. Their interests, ideas and experiences will help shape the activities, opportunities and direction of our community as it grows."}
+    ]
+  },
+  "how-we-bring-it-together": {
+    "title": "How We Bring It Together",
+    "blocks": [
+      {"type": "paragraph", "text": "Our work is guided by three connected ideas:"},
+      {"type": "list", "items": ["CONNECT – Creating opportunities to meet, build friendships and belong.", "SHARE – Making room for experiences, ideas and different perspectives.", "DISCOVER – Exploring interests, trying new things and uncovering possibilities."]},
+      {"type": "paragraph", "text": "These are not separate activities. They are the foundations of the community we are working to build."},
+      {"type": "paragraph", "text": "We create the opportunities. Our community helps shape what grows from them."}
+    ]
+  },
+  "approach-intro": {
+    "title": "Our Approach",
+    "blocks": [
+      {"type": "paragraph", "text": "An approach shaped by people, experience and community."},
+      {"type": "paragraph", "text": "Our approach is guided by five principles that shape how Connecting DYS operates, develops and engages with young people, families and the wider community."},
+      {"type": "paragraph", "text": "These principles reflect our belief that meaningful change begins with listening, understanding and creating opportunities for people to have a voice."}
+    ]
+  },
+  "approach-1": {
+    "title": "1. Lived Experience as Leadership",
+    "blocks": [
+      {"type": "paragraph", "text": "People with lived experience of DYS conditions are more than participants in our community. Their experiences, perspectives and ideas should help shape, guide and inform how Connecting DYS develops."},
+      {"type": "paragraph", "text": "We value the knowledge that comes from lived experience and believe those who understand the journey should have opportunities to influence the direction of the organisation."}
+    ]
+  },
+  "approach-2": {
+    "title": "2. Connection Before Intervention",
+    "blocks": [
+      {"type": "paragraph", "text": "We believe that belonging, trust and understanding are important foundations for meaningful support."},
+      {"type": "paragraph", "text": "Before introducing strategies, resources or programmes, we recognise the importance of creating opportunities for people to connect, feel understood and develop relationships."}
+    ]
+  },
+  "approach-3": {
+    "title": "3. Complement, Not Confront",
+    "blocks": [
+      {"type": "paragraph", "text": "We recognise the work of existing services, professionals, educational settings and community organisations."},
+      {"type": "paragraph", "text": "Our intention is to work alongside them, not replace or compete with them. We aim to complement existing provision by creating connections between formal support, everyday experiences and the voices of the DYS community."}
+    ]
+  },
+  "approach-4": {
+    "title": "4. Community-Led, Not Prescriptive",
+    "blocks": [
+      {"type": "paragraph", "text": "We do not believe that one approach, activity or solution will meet everyone's needs."},
+      {"type": "paragraph", "text": "Connecting DYS will develop through listening to the experiences, interests and ideas of its community. We want young people and families to help influence what we create, how we work and the opportunities we introduce."}
+    ]
+  },
+  "approach-5": {
+    "title": "5. Safe and Inclusive Spaces",
+    "blocks": [
+      {"type": "paragraph", "text": "We are committed to creating environments where people across all four DYS conditions feel welcomed, respected and valued."},
+      {"type": "paragraph", "text": "We recognise that experiences of exclusion and barriers to participation can differ. We therefore aim to be mindful of different backgrounds, cultures, identities and circumstances, particularly those of people from under-represented communities."},
+      {"type": "paragraph", "text": "Safety, dignity, accessibility and respect must remain central to how we bring people together."}
+    ]
+  },
+  "commitment": {
+    "title": "Our Commitment",
+    "blocks": [
+      {"type": "paragraph", "text": "We recognise that building a meaningful community requires time, trust, responsibility and care."},
+      {"type": "paragraph", "text": "As Connecting DYS develops, we are committed to:"},
+      {"type": "list", "items": ["Building trust responsibly – developing relationships through consistency, openness and respect.", "Protecting our community – prioritising safeguarding, good governance and responsible decision-making.", "Valuing the people behind our work – ensuring our volunteers, staff and contributors are supported, trained and appreciated.", "Growing with purpose – developing at a pace that protects the wellbeing and interests of the community we serve.", "Listening and learning – allowing the experiences, ideas and voices of young people and families to inform our development."]},
+      {"type": "paragraph", "text": "We are intentional about building strong foundations before expanding our activities or reach. We believe the people who place their trust in Connecting DYS deserve an organisation that grows with care, responsibility and integrity."},
+      {"type": "paragraph", "text": "Community deserves care, not shortcuts."}
+    ]
+  },
+  "become-part-of-our-community": {
+    "title": "Become Part of Our Community",
+    "blocks": [
+      {"type": "paragraph", "text": "Your place in the community starts here."},
+      {"type": "paragraph", "text": "Whether you are a young person looking to meet others, a parent seeking connection or someone who wants to contribute to our community, there is a place for you."},
+      {"type": "paragraph", "text": "You do not need to have everything figured out. You do not need to know what you want to try. You can start by getting to know us."},
+      {"type": "paragraph", "text": "Come as you are. Find your people. Discover what is possible."}
+    ]
+  },
+  "support-our-community": {
+    "title": "Support Our Community",
+    "blocks": [
+      {"type": "paragraph", "text": "Help us create more opportunities to connect and discover."},
+      {"type": "paragraph", "text": "Every activity, gathering and opportunity helps us build a stronger community."},
+      {"type": "paragraph", "text": "You can support Connecting DYS by volunteering, sharing your skills, contributing resources, partnering with us or supporting our work financially."},
+      {"type": "paragraph", "text": "Together, we can create more opportunities for young people to connect, explore their interests and flourish."}
+    ]
+  },
+  "contact-intro": {
+    "title": "Contact Us",
+    "blocks": [
+      {"type": "paragraph", "text": "Let's connect."},
+      {"type": "paragraph", "text": "Have a question? Want to become a member, volunteer, partner with us or find out more about our activities?"},
+      {"type": "paragraph", "text": "We would love to hear from you."}
+    ]
+  },
+  "support-family": {
+    "title": "Families and Carers",
+    "blocks": [
+      {"type": "paragraph", "text": "A DYS journey does not always involve just one person."},
+      {"type": "paragraph", "text": "Sometimes, it helps to speak to someone who accompanies you along your journey."},
+      {"type": "paragraph", "text": "Families and carers can have valuable experiences, questions and insights to share."},
+      {"type": "paragraph", "text": "At Connecting DYS, we recognise that families and carers are an important part of our community."},
+      {"type": "paragraph", "text": "We want Connecting DYS to create opportunities for parents, guardians and carers to meet others, exchange experiences and learn from different perspectives."},
+      {"type": "paragraph", "text": "As our community develops, we hope to introduce opportunities such as:"},
+      {"type": "heading", "text": "Family and Carer Conversations"},
+      {"type": "paragraph", "text": "Informal opportunities for families to connect, talk and exchange experiences."},
+      {"type": "heading", "text": "Information and Awareness Sessions"},
+      {"type": "paragraph", "text": "Accessible sessions exploring the four DYS conditions, family experiences and relevant topics."},
+      {"type": "heading", "text": "Shared Learning"},
+      {"type": "paragraph", "text": "Opportunities to learn from families, professionals and organisations with relevant experience and knowledge."},
+      {"type": "heading", "text": "Community Connections"},
+      {"type": "paragraph", "text": "Opportunities to build relationships with other families and become part of the wider Connecting DYS community."},
+      {"type": "paragraph", "text": "These opportunities will be developed as the organisation grows and in response to the interests of families and carers."},
+      {"type": "heading", "text": "Carers and supporters"},
+      {"type": "paragraph", "text": "We welcome those who support young people with DYS conditions and want to develop their understanding, build connections and contribute positively to the community."},
+      {"type": "paragraph", "text": "You are not just supporting the community. You belong to it too."},
+      {"type": "heading", "text": "WORKING TOGETHER"},
+      {"type": "paragraph", "text": "A shared community, a shared understanding."},
+      {"type": "paragraph", "text": "We believe meaningful community support grows when young people, families, carers and organisations work together."},
+      {"type": "paragraph", "text": "Connecting DYS aims to create opportunities for families to contribute their experiences and ideas, helping shape the development of our community."},
+      {"type": "paragraph", "text": "We also hope to build relationships with relevant professionals, educational organisations and community partners to strengthen the information and opportunities available to our members."},
+      {"type": "paragraph", "text": "Our aim is not to replace the support families already receive, but to provide an additional space for connection, shared experiences and community participation."},
+      {"type": "heading", "text": "A FINAL MESSAGE"},
+      {"type": "paragraph", "text": "No family should feel they have to navigate the journey alone."},
+      {"type": "paragraph", "text": "Every family's experience is different. We may not have all the answers, but we believe in the importance of listening, sharing and learning together."},
+      {"type": "paragraph", "text": "At Connecting DYS, we want families and carers to know that there is room for them in the community we are building."},
+      {"type": "paragraph", "text": "Together, we can create a stronger sense of belonging for every DYS mind."}
+    ]
+  }
+}

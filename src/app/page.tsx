@@ -29,10 +29,10 @@ const approach = [
 ];
 
 const beliefs = [
-  { tone: "blue", title: "Community over isolation" },
-  { tone: "coral", title: "Lived experience over assumptions" },
-  { tone: "teal", title: "Inclusion over exclusion" },
-  { tone: "amber", title: "Strengths over stigma" },
+  { tone: "blue", title: "Community over isolation", text: "We believe nobody should have to navigate their DYS journey alone. Connection, friendship and shared experiences help create a sense of belonging." },
+  { tone: "coral", title: "Lived experience over assumptions", text: "We believe every experience deserves to be heard. We listen, learn and recognise that no two DYS journeys are the same." },
+  { tone: "teal", title: "Inclusion over exclusion", text: "We believe everyone deserves a place where they feel welcomed, respected and able to participate in their own way." },
+  { tone: "amber", title: "Strengths over stigma", text: "We believe people should be recognised for who they are, what they bring and what they can become, not defined by labels or misconceptions." },
 ];
 
 const activities = [
@@ -72,12 +72,12 @@ export default function HomePage() {
         <div className="hero-copy">
           <h1 id="hero-title">Welcome to<br />Connecting <span className="dys-word">DYS</span></h1>
           <p className="hero-intro"><strong>Different minds. Shared experiences. One community.</strong></p>
-          <p className="hero-intro">A place for young people aged 13–24 with Dyspraxia, Dyscalculia, Dysgraphia and Dyslexia to find their people, explore their interests and discover what is possible.</p>
+          <p className="hero-intro">A place for young people aged 13–24 with Dyslexia, Dyspraxia, Dyscalculia and Dysgraphia to find their people, explore their interests and discover what is possible.</p>
           <p className="hero-intro">Whether you want to make friends, try something new, share experiences or simply find somewhere you belong, there is a place for you here.</p>
           <p className="hero-intro">You don&apos;t have to fit in. You belong here.</p>
           <div className="hero-actions">
             <a href="#our-community" className="button">Explore Our Community</a>
-            <Link href="/get-involved#register-interest" className="text-link">Register Your Interest</Link>
+            <Link href="/get-involved#register-interest" className="text-link">Register your Interest</Link>
           </div>
         </div>
       </section>
@@ -94,7 +94,7 @@ export default function HomePage() {
           <div className="recognition-copy">
             <h2 id="recognition-title">A Place to Belong</h2>
             <p><strong>Have you ever wished you could meet people who just understand?</strong></p>
-            <p>Sometimes you have so much to say but struggle to get the words out. Everyone&apos;s experiences are different, but finding others who relate can make a difference. Knowing you&apos;re not alone can help, even in small ways.</p>
+            <p>That sometimes as a person you have so much to say but struggle to get the words out. People who know that everyone&apos;s experiences are different, but that finding others who relate can make a difference. Knowing that you are not alone helps even if it’s in its littles form</p>
             <p>At Connecting DYS, we are creating that place.</p>
             <p>A community to meet, connect, make friends, share experiences and enjoy being yourself.</p>
             <a href="#our-community" className="text-link">Discover Our Community</a>
@@ -131,23 +131,27 @@ export default function HomePage() {
           </div>
           <p className="nested-intro">We believe young people deserve more than information about their DYS condition. They deserve opportunities to connect, explore, share experiences and discover their own possibilities.</p>
           <div className="nested-panel copy-panel panel-cream">
-            <h3>Our approach is built around five principles</h3>
-            <ul>{approach.map(([title, description]) => <li key={title}><strong>{title}.</strong> {description}</li>)}</ul>
+            <h3>Our approach is built around five principles:</h3>
+            <ul>{approach.map(([title, description]) => <li key={title}><strong>{title}</strong> {description}</li>)}</ul>
           </div>
         </div>
         <Link href="/our-approach" className="text-link">Discover Our Approach</Link>
         <section className="home-principles home-beliefs" aria-labelledby="stand-title">
           <h3 id="stand-title">What we stand for</h3>
+          <p className="section-intro">Our beliefs shape the community we build.</p>
+          <p className="section-intro">At Connecting DYS, we believe in creating a community where people are understood, valued and given opportunities to flourish.</p>
+          <p className="section-intro">Our approach is guided by four beliefs:</p>
           <ul className="principle-list">
-            {beliefs.map(({ tone, title }, index) => (
+            {beliefs.map(({ tone, title, text }, index) => (
               <li key={title} className={`principle-card copy-panel panel-${tone}`}>
                 <span className="principle-art" data-principle-art={index} aria-hidden="true">
                   <Image src="/images/principles-atlas.png" alt="" width={1024} height={1024} sizes="360px" className="principle-atlas" />
                 </span>
-                <h4>{title}</h4>
+                <div className="min-w-0"><h4>{title}</h4><p>{text}</p></div>
               </li>
             ))}
           </ul>
+          <p className="section-intro">Different minds. Shared experiences. One community.</p>
           <Link href="/values" className="text-link">Our BRIDGE Values</Link>
         </section>
       </section>
@@ -162,7 +166,7 @@ export default function HomePage() {
           <div className="building-columns">
             {[activities.slice(0, 3), activities.slice(3)].map(group => (
               <div key={group[0][0]} className="nested-panel copy-panel panel-cream">
-                <ul>{group.map(([title, description]) => <li key={title}><strong>{title}.</strong> {description}</li>)}</ul>
+                <ul>{group.map(([title, description]) => <li key={title}><strong>{title}:</strong> {description}</li>)}</ul>
               </div>
             ))}
           </div>
@@ -197,9 +201,9 @@ export default function HomePage() {
 
       <CommunityPanel id="our-community-title" title="Our Community" anchor="our-community" tone="coral">
         <p><strong>Not just a place to attend. A community to help shape.</strong></p>
-        <p>Connecting DYS is your community and your ideas, contributions and effort will shape its direction in the future.</p>
+        <p>Connecting DYS is your community and your ideas, contributions and effort will shape it’s direction in the future.</p>
         <p>As our community grows, we want young people and families to help shape what it becomes.</p>
-        <p>We bring different journeys, interests, strengths and viewpoints. Your ideas, experiences and voices will help make Connecting DYS a community that every DYS mind can be proud of.</p>
+        <p>Because we bring different journeys, interests and strengths, viewpoints through your ideas, interests, experiences and voices connecting DYS will be the community that every DYS mind will be proud of.</p>
         <p>This is our community. Our place. Our possibilities.</p>
         <Link href="/get-involved" className="text-link">Find Out How to Get Involved</Link>
       </CommunityPanel>
@@ -213,7 +217,7 @@ export default function HomePage() {
         <p>Whether you are a young person, a parent, a guardian, a carer or someone who wants to contribute, we welcome you.</p>
         <p>Come as you are. Find your people. Discover your possibilities.</p>
         <div className="hero-actions">
-          <Link href="/get-involved#register-interest" className="button">Become a Member</Link>
+          <Link href="/get-involved#register-interest" className="button">Become a member</Link>
           <Link href="/get-involved" className="text-link">Get Involved</Link>
         </div>
       </section>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
-import { aboutLinks } from "@/content/site";
+import { aboutLinks, differences } from "@/content/site";
 
 export function SiteNavigation() {
   const root = useRef<HTMLDivElement>(null);
@@ -24,19 +24,28 @@ export function SiteNavigation() {
     };
   }, []);
 
-  const aboutSelected = pathname === "/about" || aboutLinks.some(({ href }) => href === pathname);
-  const navigation = (className: string) => (
-    <nav className={className} aria-label="Main navigation">
+  const groups = [
+    { label: "About", links: aboutLinks },
+    { label: "Explore DYS", links: differences.map(({ slug, name }) => ({ href: `/${slug}`, label: name })) },
+  ];
+  const navigation = (variant: "desktop" | "mobile") => (
+    <nav className={`site-navigation site-nav-${variant}`} aria-label="Main navigation">
       <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
-      <details className="nav-group" data-current={aboutSelected || undefined}>
-        <summary>About<ChevronDown size={16} aria-hidden="true" /></summary>
-        <div className="nav-dropdown">
-          {aboutLinks.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
-          ))}
-        </div>
-      </details>
-      <Link href="/#explore-dys">Explore DYS</Link>
+      {groups.map(({ label, links }) => (
+        <details
+          className="nav-group"
+          key={label}
+          name={`site-nav-${variant}-sections`}
+          data-current={(links.some(({ href }) => href === pathname) || (label === "About" && pathname === "/about")) || undefined}
+        >
+          <summary>{label}<ChevronDown size={16} aria-hidden="true" /></summary>
+          <div className="nav-dropdown">
+            {links.map(({ href, label }) => (
+              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
+            ))}
+          </div>
+        </details>
+      ))}
       <Link href="/#our-community">Our Community</Link>
       <Link href="/get-involved" aria-current={pathname === "/get-involved" ? "page" : undefined}>Get Involved</Link>
       <Link href="/get-involved#contact">Contact Us</Link>
@@ -60,13 +69,13 @@ export function SiteNavigation() {
         detail.querySelector<HTMLElement>(":scope > summary")?.focus();
       }}
     >
-      {navigation("site-navigation site-nav-desktop")}
+      {navigation("desktop")}
       <details className="mobile-site-menu" onToggle={event => {
         const menu = event.currentTarget;
         if (!menu.open) menu.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(detail => { detail.open = false; });
       }}>
         <summary>Menu<ChevronDown size={18} aria-hidden="true" /></summary>
-        {navigation("site-navigation")}
+        {navigation("mobile")}
       </details>
     </div>
   );

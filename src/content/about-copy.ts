@@ -1,4 +1,10 @@
-export const aboutIntro = "Connecting DYS is a community-led Community Interest Company based in Nottingham, supporting young people aged 13–24 with Dyspraxia, Dyscalculia, Dysgraphia and Dyslexia, alongside their families and carers.";
+export const aboutIntro = "Connecting DYS is a community-led Community Interest Company based in Nottingham, supporting young people aged 13–24 with Dyslexia, Dyspraxia, Dyscalculia and Dysgraphia, alongside their families and carers.";
+
+export const aboutOverview = [
+  aboutIntro,
+  "We are building a welcoming and inclusive community where people can connect, share experiences, explore interests and discover their individual possibilities.",
+  "We believe that every young person deserves to feel understood, valued and included.",
+] as const;
 
 export const aboutCopy = {
   why: {
@@ -6,7 +12,7 @@ export const aboutCopy = {
     paragraphs: [
       "Because finding information is not the same as finding your people.",
       "Understanding a DYS condition can be an important first step. But information alone does not create friendships, belonging or shared experiences.",
-      "Many young people and families need somewhere to connect with others who understand the everyday experiences that can come with Dyspraxia, Dyscalculia, Dysgraphia and Dyslexia.",
+      "Many young people and families need somewhere to connect with others who understand the everyday experiences that can come with Dyslexia, Dyspraxia, Dyscalculia and Dysgraphia.",
       "We believe young people deserve more than explanations about their differences. They deserve opportunities to build relationships, explore their interests, develop confidence and discover what they are capable of.",
       "Connecting DYS exists to help make that community possible.",
     ],
@@ -15,7 +21,7 @@ export const aboutCopy = {
     title: "Our Purpose",
     paragraphs: [
       "Creating a place where every DYS mind belongs.",
-      "To create a connected, welcoming and inclusive community where young people aged 13–24 with Dyspraxia, Dyscalculia, Dysgraphia and Dyslexia can experience belonging, build meaningful relationships, explore their interests and discover their strengths.",
+      "To create a connected, welcoming and inclusive community where young people aged 13–24 with Dyslexia, Dyspraxia, Dyscalculia and Dysgraphia can experience belonging, build meaningful relationships, explore their interests and discover their strengths.",
       "We also bring families, guardians and carers together to encourage understanding, share experiences and strengthen the connections that support young people.",
       "A community built on belonging, connection and discovery.",
     ],
@@ -23,7 +29,7 @@ export const aboutCopy = {
   mission: {
     title: "Our Mission",
     paragraphs: [
-      "To build a welcoming and inclusive social community where young people with Dyspraxia, Dyscalculia, Dysgraphia and Dyslexia can connect, form friendships, share experiences, explore interests and discover their strengths through meaningful interactions, practical activities and shared opportunities.",
+      "To build a welcoming and inclusive social community where young people with Dyslexia, Dyspraxia, Dyscalculia and Dysgraphia can connect, form friendships, share experiences, explore interests and discover their strengths through meaningful interactions, practical activities and shared opportunities.",
       "Alongside this, we aim to support families and carers through connection, information and opportunities to learn from one another.",
     ],
   },

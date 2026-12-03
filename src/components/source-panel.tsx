@@ -2,6 +2,7 @@ import { Children, createElement, isValidElement, type ReactNode } from "react";
 import { EdgeDoodle, editorialDoodles, motifForContent } from "@/components/edge-doodle";
 import supplied from "@/content/supplied-copy.json";
 import { aboutCopy } from "@/content/about-copy";
+import documentCopy from "@/content/document-copy.json";
 import { brandCopy } from "@/lib/brand-copy";
 
 export type SourceBlock = { type: string; text?: string; items?: string[] };
@@ -20,6 +21,7 @@ export const sourceCopy: Record<string, SourceSection> = Object.fromEntries([
     title,
     blocks: paragraphs.map(text => ({ type: "paragraph", text })),
   }]),
+  ...Object.entries(documentCopy),
 ]);
 export const panelTones = ["blue", "amber", "teal", "cream", "coral"];
 const toneAt = (tone: string, index: number) => panelTones[(Math.max(0, panelTones.indexOf(tone)) + index) % panelTones.length];

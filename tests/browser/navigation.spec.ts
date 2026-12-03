@@ -22,9 +22,10 @@ test("desktop shows the links and smaller screens open them with Menu", async ({
     await expect(toggle).toBeHidden();
   }
 
-  const about = nav.locator("details");
+  const about = nav.locator(":scope > details").filter({ hasText: /^About/ });
   const summary = about.locator("summary");
-  await expect(nav.locator(":scope > a")).toHaveText(["Home", "Explore DYS", "Our Community", "Get Involved", "Contact Us"]);
+  await expect(nav.locator(":scope > details > summary")).toHaveText(["About", "Explore DYS"]);
+  await expect(nav.locator(":scope > a")).toHaveText(["Home", "Our Community", "Get Involved", "Contact Us"]);
   for (const link of await nav.locator(":scope > a").all()) await expect(link).toBeVisible();
   await expect(about).not.toHaveAttribute("open");
   await summary.press("Enter");
@@ -55,7 +56,7 @@ test("each About link opens the dedicated page or policies", async ({ page }, in
   ];
   for (const [index, [label, path]] of entries.entries()) {
     const nav = await openNavigation(page);
-    const about = nav.locator("details");
+    const about = nav.locator(":scope > details").filter({ hasText: /^About/ });
     await about.locator("summary").click();
     await expect(about.getByRole("link")).toHaveText(entries.map(([name]) => name));
     if (index === 0) await page.screenshot({ path: info.outputPath("about-dropdown.png") });
@@ -75,27 +76,36 @@ test("Explore DYS leads to all four illustrated condition pages", async ({ page 
   await expect(page).toHaveURL("/#our-community");
   await (await openNavigation(page)).getByRole("link", { name: "Contact Us", exact: true }).click();
   await expect(page).toHaveURL("/get-involved#contact");
-  for (const name of ["Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia"]) {
-    await (await openNavigation(page)).getByRole("link", { name: "Explore DYS", exact: true }).click();
-    await expect(page).toHaveURL("/#explore-dys");
-    await page.locator("#explore-dys").getByRole("link", { name: `Explore ${name}`, exact: true }).click();
+  const conditions = ["Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia"];
+  for (const name of conditions) {
+    const nav = await openNavigation(page);
+    const explore = nav.locator(":scope > details").filter({ hasText: /^Explore DYS/ });
+    await explore.locator("summary").press("Enter");
+    await expect(explore.getByRole("link")).toHaveText(conditions);
+    await explore.getByRole("link", { name, exact: true }).click();
+    await expect(page).toHaveURL(`/${name.toLowerCase()}`);
+    await expect(page.locator(".navigation-controls details[open]")).toHaveCount(0);
+    for (const title of ["Everyday Impact", "Strengths", "Challenges"]) {
+      await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    }
     await expect(page.locator("main:visible h1")).toHaveText(name);
     await expect(page.locator("main:visible .topic-art img")).toBeVisible();
     await expect(page.locator("main:visible .condition-sign-grid li")).toHaveCount(name === "Dyscalculia" ? 3 : 4);
   }
 });
 
-test("navigation and the About dropdown work without JavaScript", async ({ browser }, info) => {
+test("navigation and both dropdowns work without JavaScript", async ({ browser }, info) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: info.project.use.baseURL, viewport: info.project.use.viewport });
   try {
     const page = await context.newPage();
     await page.goto("/");
     const nav = await openNavigation(page);
-    await nav.locator("summary").click();
+    await nav.locator("summary").filter({ hasText: /^About$/ }).click();
     await nav.getByRole("link", { name: "Why We Exist", exact: true }).click();
     await expect(page.locator("main:visible h1")).toHaveText("Why We Exist");
-    await (await openNavigation(page)).getByRole("link", { name: "Explore DYS", exact: true }).click();
-    await page.locator("#explore-dys").getByRole("link", { name: "Explore Dysgraphia", exact: true }).click();
+    const conditionNav = await openNavigation(page);
+    await conditionNav.locator("summary").filter({ hasText: /^Explore DYS$/ }).click();
+    await conditionNav.getByRole("link", { name: "Dysgraphia", exact: true }).click();
     await expect(page.locator("main:visible h1")).toHaveText("Dysgraphia");
   } finally { await context.close(); }
 });
@@ -170,7 +180,7 @@ test("reading panels share the icon band and emphasise standalone thoughts", asy
 
 test("Get involved combines the illustration, forms and contact details", async ({ page }, info) => {
   await page.goto("/get-involved");
-  await expect(page.locator("main:visible h1")).toHaveText("Get involved");
+  await expect(page.locator("main:visible h1")).toHaveText("Get Involved");
   await expect(page.locator(".membership-page .community-scene img")).toBeVisible();
   await expect(page.locator("main:visible form")).toHaveCount(2);
   for (const form of await page.locator("main:visible form").all()) {
@@ -181,8 +191,8 @@ test("Get involved combines the illustration, forms and contact details", async 
   }
   const contact = page.locator("main:visible #contact");
   await expect(contact.getByRole("link", { name: "info@conectingdys.org.uk", exact: true })).toHaveAttribute("href", "mailto:info@conectingdys.org.uk");
-  await expect(contact).toContainText("We are based in Nottingham, but our community is open to every DYS mind nationwide.");
-  await expect(contact.locator(":scope > p")).toHaveCount(2);
+  await expect(contact).toContainText("Nottingham, United Kingdom");
+  await expect(contact.getByRole("heading", { name: "Contact Us", exact: true })).toBeVisible();
   const useful = page.getByRole("navigation", { name: "Useful links", exact: true });
   await expect(useful.getByRole("link")).toHaveCount(3);
   for (const path of ["/support", "/accessibility", "/paths-to-belonging"]) {
@@ -200,7 +210,7 @@ test("Get involved combines the illustration, forms and contact details", async 
   for (const [legacy, destination] of [["/contact", "/get-involved#contact"], ["/membership", "/get-involved#register-interest"]]) {
     await page.goto(legacy);
     await expect(page).toHaveURL(new RegExp(destination + "$"));
-    await expect(page.locator("main:visible h1")).toHaveText("Get involved");
+    await expect(page.locator("main:visible h1")).toHaveText("Get Involved");
   }
   for (const route of ["/our-story", "/dysgraphia", "/about"]) {
     await page.goto(route);

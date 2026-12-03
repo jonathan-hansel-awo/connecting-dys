@@ -6,7 +6,7 @@ import { CommunityImage } from "@/components/community-image";
 import { CommunityPhoto } from "@/components/community-photo";
 import { EdgeDoodle } from "@/components/edge-doodle";
 import { ParagraphPanels, SourcePanel, SourcePanels } from "@/components/source-panel";
-import { bridgeClosing } from "@/content/about-copy";
+import { aboutOverview, bridgeClosing } from "@/content/about-copy";
 import { organisationPages, type OrganisationSlug } from "@/content/organisation";
 import { aboutLinks, brand } from "@/content/site";
 
@@ -32,7 +32,10 @@ export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
         <header className="editorial-heading">
           <div>
             <h1>{page.label}</h1>
-            {slug === "about" && <p>{page.intro}</p>}
+            {slug === "about" && <>
+              {aboutOverview.map(text => <p key={text}>{text}</p>)}
+              <p>Our work is guided by a simple principle:<br />{brand.tagline}</p>
+            </>}
           </div>
           {slug === "about" ? (
             <figure className="editorial-brand">
@@ -57,8 +60,8 @@ export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
           <ParagraphPanels tone="cream"><p>{bridgeClosing}</p></ParagraphPanels>
         </>
       )}
-      {slug === "what-we-do" && <SourcePanels sources={["work-1", "work-2", "work-3", "work-4", "work-5", "work-6", "work-7", "work-8"]} />}
-      {slug === "our-approach" && <SourcePanels sources={["how", "commitment", "approach-community", "approach-design", "approach-grow", "approach-social", "approach-awareness", "approach-infrastructure", "approach-gets", "approach-goals", "approach-intend"]} />}
+      {slug === "what-we-do" && <SourcePanels sources={["work-1", "work-2", "work-3", "work-4", "work-5", "work-6", "how-we-bring-it-together"]} />}
+      {slug === "our-approach" && <SourcePanels sources={["approach-1", "approach-2", "approach-3", "approach-4", "approach-5", "commitment"]} />}
       {(slug === "what-we-do" || slug === "our-approach") && (
         <nav className="article-links copy-panel panel-cream has-edge-doodle" aria-label="Keep exploring">
           <EdgeDoodle motif="path" />

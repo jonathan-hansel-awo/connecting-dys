@@ -8,14 +8,16 @@ import { aboutCopy, bridgeClosing } from "../src/content/about-copy.ts";
 
 const fingerprints: Record<string, string> = JSON.parse(fs.readFileSync("tests/fixtures/supplied-copy-sha256.json", "utf8"));
 const policySources = JSON.parse(fs.readFileSync("src/content/policy-source-keys.json", "utf8"));
+type EditorialSection = { title: string; blocks: ({ type: "list"; items: string[] } | { type: "paragraph" | "heading"; text: string })[] };
+const documentCopy: Record<string, EditorialSection> = JSON.parse(fs.readFileSync("src/content/document-copy.json", "utf8"));
 const routeSources: Record<string, string[]> = {
   "why-we-exist": ["why"],
   "purpose-mission-vision": ["purpose", "mission", "vision"],
   "our-story": ["story"],
-  "what-we-do": ["work-intro", ...Array.from({ length: 8 }, (_, i) => `work-${i + 1}`)],
-  "our-approach": ["approach-intro", "how", "commitment", "approach-community", "approach-design", "approach-grow", "approach-social", "approach-awareness", "approach-infrastructure", "approach-gets", "approach-goals", "approach-intend"],
+  "what-we-do": ["work-intro", ...Array.from({ length: 6 }, (_, i) => `work-${i + 1}`), "how-we-bring-it-together"],
+  "our-approach": ["approach-intro", ...Array.from({ length: 5 }, (_, i) => `approach-${i + 1}`), "commitment"],
   values: ["values-summary", ...[..."BRIDGE"].map(letter => `value-${letter}`)],
-  "get-involved": [],
+  "get-involved": ["become-part-of-our-community", "support-our-community"],
   support: ["support-peer", "support-family", "support-workshops", "support-forums"],
   accessibility: ["accessibility"], confidentiality: ["confidentiality"],
   cookies: ["cookies-original"], disclaimer: ["disclaimer"], "data-retention": ["data-retention"],
@@ -57,53 +59,69 @@ test("full-length editorial and policy copy stays intact on its dedicated pages"
     for (const source of sources) {
       const panel = doc.querySelector(`[data-source-id="${source}"]`);
       assert.ok(panel, `${route}: missing ${source}`);
-      const text = originalSourceText(panel);
-      const revised = aboutCopy[source as keyof typeof aboutCopy];
-      // Keep the original source fingerprints, allowing only Mary's named edits.
+      const current = documentCopy[source];
+      if (current) {
+        const expected = [current.title, ...current.blocks.flatMap(block => block.type === "list" ? block.items : [block.text])];
+        assert.deepEqual([...panel.querySelectorAll("h1,h2,h3,h4,p,li")].map(node => node.textContent), expected, `${route}: ${source}`);
+      }
       const raw = supplied[source];
-      const expected = doc.createElement("section");
-      const heading = doc.createElement("h2");
-      heading.textContent = raw.title;
-      expected.append(heading);
-      const blocks = raw.blocks;
-      for (const block of blocks) {
-        if (block.type === "list") {
-          const list = doc.createElement("ul");
-          for (const item of block.items) {
-            const li = doc.createElement("li"); li.textContent = item; list.append(li);
-          }
-          expected.append(list);
-        } else {
-          const node = doc.createElement(block.type === "heading" ? "h3" : "p");
-          node.textContent = block.text; expected.append(node);
-        }
-      }
-      if (raw.table) for (const row of raw.table) for (const cell of row) {
-        const node = doc.createElement("td"); node.textContent = cell; expected.append(node);
-      }
-      assert.equal(createHash("sha256").update(originalSourceText(expected)).digest("hex"), fingerprints[source], `original source changed: ${source}`);
-      if (revised) {
-        assert.equal(panel.querySelector("h1,h2")?.textContent, revised.title);
-        assert.deepEqual([...panel.querySelectorAll("p")].map(node => node.textContent), [...revised.paragraphs]);
-      } else {
-        for (const node of expected.querySelectorAll("h2,h3,p,li")) node.textContent = brandCopy(node.textContent || "");
-        assert.equal(text, originalSourceText(expected), `${route}: unexpected copy change in ${source}`);
+      if (raw) {
+        assertLegacySection(panel, raw, source, !!current);
+        seen.add(source);
       }
       if (panel.matches("details")) assert.ok(panel.querySelector(":scope > summary h2"), "collapsible policy has an accessible section title");
       assert.equal(panel.querySelectorAll("details").length, 0, "source text is not buried in nested disclosures");
       for (const box of panel.querySelectorAll(".copy-panel")) {
         assert.ok(box.querySelectorAll(":scope > p").length <= 1, `${route}/${source}: paragraphs must use separate boxes`);
       }
-      seen.add(source);
     }
     if (route === "values") assert.ok([...doc.querySelectorAll("main p")].some(node => node.textContent === bridgeClosing));
+    if (route === "get-involved") {
+      const contact = documentCopy["contact-intro"];
+      assert.deepEqual([...doc.querySelectorAll("#contact > p")].slice(0, contact.blocks.length).map(node => node.textContent),
+        contact.blocks.map(block => block.type === "list" ? block.items.join(" ") : block.text));
+    }
     assert.ok(doc.querySelector("main .copy-panel"), `${route}: missing reading panels`);
     dom.window.close();
   }
-  // The homepage uses its own copy. The revised About pages omit the separate goal and founder message.
-  const summarised = ["home-intro", "home-stand", "home-conditions", "home-approach", "home-work", "home-who", "home-invitation", "home-footer", "about-intro", "different", "about-work", "goal-young", "who-join", "goal", "founder"];
-  assert.deepEqual(Object.keys(fingerprints).filter(key => !seen.has(key)).sort(), summarised.sort());
+  const omitted = ["home-intro", "home-stand", "home-conditions", "home-approach", "home-work", "home-who", "home-invitation", "home-footer", "about-intro", "different", "about-work", "goal-young", "who-join", "goal", "founder",
+    "work-7", "work-8", "how", "approach-community", "approach-design", "approach-grow", "approach-social", "approach-awareness", "approach-infrastructure", "approach-gets", "approach-goals", "approach-intend"];
+  assert.deepEqual(Object.keys(fingerprints).filter(key => !seen.has(key)).sort(), omitted.sort());
 });
+
+function assertLegacySection(panel: Element, raw: EditorialSection & { table?: string[][] }, source: string, superseded: boolean) {
+  const doc = panel.ownerDocument;
+  const expected = doc.createElement("section");
+  const heading = doc.createElement("h2");
+  heading.textContent = raw.title;
+  expected.append(heading);
+  const blocks = raw.blocks;
+  for (const block of blocks) {
+    if (block.type === "list") {
+      const list = doc.createElement("ul");
+      for (const item of block.items) {
+        const li = doc.createElement("li"); li.textContent = item; list.append(li);
+      }
+      expected.append(list);
+    } else {
+      const node = doc.createElement(block.type === "heading" ? "h3" : "p");
+      node.textContent = block.text; expected.append(node);
+    }
+  }
+  if (raw.table) for (const row of raw.table) for (const cell of row) {
+    const node = doc.createElement("td"); node.textContent = cell; expected.append(node);
+  }
+  assert.equal(createHash("sha256").update(originalSourceText(expected)).digest("hex"), fingerprints[source], `original source changed: ${source}`);
+  if (superseded) return;
+  const revised = aboutCopy[source as keyof typeof aboutCopy];
+  if (revised) {
+    assert.equal(panel.querySelector("h1,h2")?.textContent, revised.title);
+    assert.deepEqual([...panel.querySelectorAll("p")].map(node => node.textContent), [...revised.paragraphs]);
+  } else {
+    for (const node of expected.querySelectorAll("h2,h3,p,li")) node.textContent = brandCopy(node.textContent || "");
+    assert.equal(originalSourceText(panel), originalSourceText(expected), `unexpected copy change in ${source}`);
+  }
+}
 
 function declarations(body: string) {
   return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(match => [match[1], match[2].trim()]));

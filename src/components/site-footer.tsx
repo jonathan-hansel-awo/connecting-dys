@@ -9,10 +9,10 @@ export function SiteFooter() {
       <div className="footer-top">
         <div>
           <Link href="/" className="footer-brand">
-            <Image src={brand.logo} alt="" width={80} height={72} /><span>Connecting DYS</span>
+            <Image src={brand.logo} alt="" width={80} height={72} /><span>Connecting DYS CIC</span>
           </Link>
           <p>{brand.tagline}</p>
-          <p className="small footer-registration">Connecting DYS CIC • Community Interest Company<br />Company Number: 16833399 • Registered in England and Wales.</p>
+          <p className="small footer-registration">Connecting DYS CIC is a community-led organisation based in Nottingham, United Kingdom.<br />Company Number: 16833399 • Registered in England and Wales.</p>
         </div>
         <nav className="footer-links" aria-label="Footer navigation">
           <Link href="/about">About us</Link>
@@ -32,9 +32,9 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="footer-bottom">
-        <span>Connecting DYS A community where every DYS mind feels at home.</span>
+        <span>A community for young people aged 13–24 with Dyslexia, Dyspraxia, Dyscalculia and Dysgraphia, and the families who are part of their journey.</span>
         <Link href="/policies">Our policies</Link>
-        <Link href="/privacy">Privacy</Link>
+        <Link href="/privacy">Privacy Policy</Link>
         <Link href="/safeguarding">Safeguarding</Link>
         <CookieInformation />
         <Link href="/accessibility">Accessibility & reading</Link>

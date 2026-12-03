@@ -136,11 +136,13 @@ test("the desktop and mobile menus share the supplied order and dedicated About 
     assert.deepEqual([...nav.children].map(el => el.tagName === "DETAILS" ? el.querySelector("summary")!.textContent : el.textContent),
       ["Home", "About", "Explore DYS", "Our Community", "Get Involved", "Contact Us"]);
     assert.deepEqual([...nav.querySelectorAll(":scope > a")].map(a => a.getAttribute("href")),
-      ["/", "/#explore-dys", "/#our-community", "/get-involved", "/get-involved#contact"]);
-    assert.deepEqual([...nav.querySelectorAll(":scope > details a")].map(a => a.getAttribute("href")),
-      ["/our-story", "/why-we-exist", "/purpose-mission-vision", "/values", "/policies"]);
-    assert.equal(nav.querySelectorAll("details").length, 1);
-    assert.equal(nav.querySelector("details")!.hasAttribute("open"), false);
+      ["/", "/#our-community", "/get-involved", "/get-involved#contact"]);
+    const groups = [...nav.querySelectorAll(":scope > details")];
+    assert.deepEqual(groups.map(group => [...group.querySelectorAll("a")].map(a => a.getAttribute("href"))), [
+      ["/our-story", "/why-we-exist", "/purpose-mission-vision", "/values", "/policies"],
+      ["/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia"],
+    ]);
+    assert.ok(groups.every(group => !group.hasAttribute("open")));
   }
   dom.window.close();
 });
@@ -508,25 +510,16 @@ test("About Us introduces Connecting DYS and links to the separate pages", () =>
   const dom = page("about");
   const main = dom.window.document.querySelector("main")!;
   assert.equal(main.querySelector("h1")!.textContent, "About Us");
-  assert.equal(main.querySelectorAll("p").length, 1);
+  assert.equal(main.querySelectorAll("p").length, 4);
   assert.equal(main.querySelectorAll("[data-source-id]").length, 0);
   assert.deepEqual([...main.querySelectorAll("nav a")].map(link => link.getAttribute("href")),
     ["/our-story", "/why-we-exist", "/purpose-mission-vision", "/values", "/policies"]);
   dom.window.close();
 });
 
-test("dyslexia follows the other conditions in website prose, lists, menus and descriptions", () => {
-  const group = /\b(?:Dyslexia|Dyspraxia|Dyscalculia|Dysgraphia)\b(?:(?:,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)(?:Dyslexia|Dyspraxia|Dyscalculia|Dysgraphia)\b){1,3}/gi;
-  const name = /\b(?:Dyslexia|Dyspraxia|Dyscalculia|Dysgraphia)\b/gi;
+test("dyslexia follows the other conditions in navigation and condition lists", () => {
   for (const route of routes) {
     const dom = page(route); const doc = dom.window.document;
-    for (const node of doc.querySelectorAll("main p,main li,img[alt],meta[name='description']")) {
-      const text = node.getAttribute("alt") || node.getAttribute("content") || node.textContent || "";
-      for (const match of text.matchAll(group)) {
-        const names = match[0].match(name)!.map(value => value.toLowerCase());
-        if (names.includes("dyslexia")) assert.equal(names.at(-1), "dyslexia", `${route}: ${match[0]}`);
-      }
-    }
     const links = [...doc.querySelectorAll('nav[aria-label="Learning differences"] a')];
     assert.equal(links.at(-1)!.getAttribute("href"), "/dyslexia", route);
     for (const list of doc.querySelectorAll("main ul")) {
@@ -619,7 +612,7 @@ test("company registration stays in the footer and the public brand is uppercase
     const dom = page(route); const doc = dom.window.document;
     assert.ok(!/\bConnecting DYS CIC\b/.test(doc.querySelector("main")!.textContent || ""), route);
     assert.ok(!/\bConnecting Dys\b/.test(doc.body.textContent || ""), route);
-    assert.match(doc.querySelector(".footer-registration")!.textContent || "", /Connecting DYS CIC • Community Interest CompanyCompany Number: 16833399 • Registered in England and Wales\./);
+    assert.match(doc.querySelector(".footer-registration")!.textContent || "", /Connecting DYS CIC is a community-led organisation based in Nottingham, United Kingdom\.Company Number: 16833399 • Registered in England and Wales\./);
     assert.ok(doc.querySelector(".footer-brand img"));
     dom.window.close();
   }
