@@ -1,0 +1,51 @@
+.calm-home .welcome-hero .hero-composition .logo-stage {
+  inset: 0 0 auto;
+  height: clamp(15rem, 35vw, 27rem);
+}
+
+.calm-home .home-community-panel,
+.calm-home .home-explore-dys {
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.calm-home .home-community-panel > header,
+.calm-home .home-explore-dys > :is(h2, p) {
+  text-align: center;
+}
+
+.calm-home .home-explore-dys > p {
+  margin-inline: auto;
+}
+
+.calm-home .condition-preview {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.calm-home .condition-preview :is(h3, p) {
+  margin: 0;
+}
+
+.calm-home .condition-preview > a {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.calm-home .community-model {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.calm-home .community-model > div {
+  margin: 0;
+}
+
+@media (min-width: 761px) {
+  html:not([data-spacious="true"]) .calm-home .community-model {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

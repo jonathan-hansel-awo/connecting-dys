@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const scenes = [".hero", ".home-principles", "#recognition", ".home-building", ".home-approach", ".invitation", ".site-footer"];
+const scenes = [".hero", "#recognition", "#explore-dys", ".home-approach", ".home-building", ...["community-model-title", "families-title", "our-community-title"].map(id => `section[aria-labelledby="${id}"]`), ".invitation", ".site-footer"];
 const fonts = ["Open Sans", "Arial", "Verdana", "Atkinson Hyperlegible", "OpenDyslexic"];
 const backgrounds = ["Cream", "White", "Soft blue", "Soft peach"];
 const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
@@ -103,16 +103,20 @@ test("all fonts/backgrounds, maximum spacing, persistence, reset and modal focus
   await expect(page.locator("html")).toHaveAttribute("data-spacious", "false");
 });
 
-test("skip link, story navigation and browser history remain usable", async ({ page }) => {
+test("skip link, community anchor and browser history remain usable", async ({ page }) => {
   await page.goto("/"); await settled(page);
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
   await page.keyboard.press("Enter"); await expect(page.locator("main")).toBeFocused();
-  await page.getByRole("link", { name: "Read our story", exact: true }).click();
-  await expect(page).toHaveURL(/\/our-story$/);
-  await expect(page.locator("main:visible h1")).toHaveText("Our Story");
-  await page.goBack(); await expect(page.locator(".home-principles")).toBeVisible();
-  await page.goForward(); await expect(page).toHaveTitle("Our Story | Connecting DYS");
+  await page.getByRole("link", { name: "Explore Our Community", exact: true }).click();
+  await expect(page).toHaveURL(/#our-community$/);
+  await expect(page.locator("#our-community")).toBeFocused();
+  await page.getByRole("link", { name: "Get to Know Us", exact: true }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator("main:visible h1")).toHaveText("About Us");
+  await page.goBack(); await expect(page.locator("#our-community")).toBeVisible();
+  await expect(page).toHaveURL(/#our-community$/);
+  await page.goForward(); await expect(page).toHaveTitle("About Us | Connecting DYS");
   await page.getByRole("link", { name: "Connecting DYS — home", exact: true }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThanOrEqual(1);
 });
