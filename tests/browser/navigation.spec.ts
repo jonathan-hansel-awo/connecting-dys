@@ -1,8 +1,27 @@
 import { test, expect } from "@playwright/test";
 
-test("visible navigation and the About dropdown support keyboard and pointer interaction", async ({ page }) => {
+async function openNavigation(page: import("@playwright/test").Page) {
+  const menu = page.locator(".mobile-site-menu");
+  const toggle = menu.locator(":scope > summary");
+  if (await toggle.isVisible() && (await menu.getAttribute("open")) === null) await toggle.click();
+  return page.getByRole("navigation", { name: "Main navigation", exact: true });
+}
+
+test("desktop shows the links and smaller screens open them with Menu", async ({ page }) => {
   await page.goto("/");
+  const menu = page.locator(".mobile-site-menu");
+  const toggle = menu.locator(":scope > summary");
   const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
+  const isCompact = page.viewportSize()!.width <= 1100;
+  if (isCompact) {
+    await expect(toggle).toBeVisible();
+    await expect(nav).toHaveCount(0);
+    await toggle.press("Enter");
+    await expect(menu).toHaveAttribute("open", "");
+  } else {
+    await expect(toggle).toBeHidden();
+  }
+
   const about = nav.locator("details");
   const summary = about.locator("summary");
   await expect(nav.locator(":scope > a")).toHaveText(["Home", "Explore DYS", "Our Community", "Get Involved", "Contact Us"]);
@@ -14,15 +33,19 @@ test("visible navigation and the About dropdown support keyboard and pointer int
   await page.keyboard.press("Escape");
   await expect(about).not.toHaveAttribute("open");
   await expect(summary).toBeFocused();
+  if (isCompact) {
+    await page.keyboard.press("Escape");
+    await expect(menu).not.toHaveAttribute("open");
+    await expect(toggle).toBeFocused();
+    await toggle.press("Space");
+  }
   await summary.click();
   await page.locator(".site-header").click({ position: { x: 4, y: 4 } });
-  await expect(about).not.toHaveAttribute("open");
+  await expect(page.locator(".navigation-controls details[open]")).toHaveCount(0);
 });
 
 test("each About link opens the dedicated page or policies", async ({ page }, info) => {
   await page.goto("/");
-  const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
-  const about = nav.locator("details");
   const entries = [
     ["Our Story", "/our-story"],
     ["Why We Exist", "/why-we-exist"],
@@ -31,28 +54,29 @@ test("each About link opens the dedicated page or policies", async ({ page }, in
     ["Our Policies", "/policies"],
   ];
   for (const [index, [label, path]] of entries.entries()) {
+    const nav = await openNavigation(page);
+    const about = nav.locator("details");
     await about.locator("summary").click();
     await expect(about.getByRole("link")).toHaveText(entries.map(([name]) => name));
     if (index === 0) await page.screenshot({ path: info.outputPath("about-dropdown.png") });
     await about.getByRole("link", { name: label, exact: true }).click();
     await expect(page).toHaveURL(path);
     await expect(page.locator("main:visible h1")).toHaveText(label);
-    await expect(about).not.toHaveAttribute("open");
-    await expect(about.locator(`a[href="${path}"]`)).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".navigation-controls details[open]")).toHaveCount(0);
+    await expect(page.locator(`.site-navigation a[href="${path}"][aria-current="page"]`)).toHaveCount(2);
   }
   await page.goto("/founders-message");
   await expect(page).toHaveURL("/our-story");
 });
 
 test("Explore DYS leads to all four illustrated condition pages", async ({ page }) => {
-  const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
   await page.goto("/");
-  await nav.getByRole("link", { name: "Our Community", exact: true }).click();
+  await (await openNavigation(page)).getByRole("link", { name: "Our Community", exact: true }).click();
   await expect(page).toHaveURL("/#our-community");
-  await nav.getByRole("link", { name: "Contact Us", exact: true }).click();
+  await (await openNavigation(page)).getByRole("link", { name: "Contact Us", exact: true }).click();
   await expect(page).toHaveURL("/get-involved#contact");
   for (const name of ["Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia"]) {
-    await nav.getByRole("link", { name: "Explore DYS", exact: true }).click();
+    await (await openNavigation(page)).getByRole("link", { name: "Explore DYS", exact: true }).click();
     await expect(page).toHaveURL("/#explore-dys");
     await page.locator("#explore-dys").getByRole("link", { name: `Explore ${name}`, exact: true }).click();
     await expect(page.locator("main:visible h1")).toHaveText(name);
@@ -61,16 +85,16 @@ test("Explore DYS leads to all four illustrated condition pages", async ({ page 
   }
 });
 
-test("visible links and the About dropdown work without JavaScript", async ({ browser }, info) => {
+test("navigation and the About dropdown work without JavaScript", async ({ browser }, info) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: info.project.use.baseURL, viewport: info.project.use.viewport });
   try {
     const page = await context.newPage();
     await page.goto("/");
-    const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
+    const nav = await openNavigation(page);
     await nav.locator("summary").click();
     await nav.getByRole("link", { name: "Why We Exist", exact: true }).click();
     await expect(page.locator("main:visible h1")).toHaveText("Why We Exist");
-    await nav.getByRole("link", { name: "Explore DYS", exact: true }).click();
+    await (await openNavigation(page)).getByRole("link", { name: "Explore DYS", exact: true }).click();
     await page.locator("#explore-dys").getByRole("link", { name: "Explore Dysgraphia", exact: true }).click();
     await expect(page.locator("main:visible h1")).toHaveText("Dysgraphia");
   } finally { await context.close(); }

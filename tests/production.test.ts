@@ -124,17 +124,24 @@ test("story and why we exist stand alone; all four topic pages have local explan
   }
 });
 
-test("the visible navigation follows the supplied order and About links to dedicated pages", () => {
+test("the desktop and mobile menus share the supplied order and dedicated About pages", () => {
   const dom = page();
-  const nav = dom.window.document.querySelector('nav[aria-label="Main navigation"]')!;
-  assert.deepEqual([...nav.children].map(el => el.tagName === "DETAILS" ? el.querySelector("summary")!.textContent : el.textContent),
-    ["Home", "About", "Explore DYS", "Our Community", "Get Involved", "Contact Us"]);
-  assert.deepEqual([...nav.querySelectorAll(":scope > a")].map(a => a.getAttribute("href")),
-    ["/", "/#explore-dys", "/#our-community", "/get-involved", "/get-involved#contact"]);
-  assert.deepEqual([...nav.querySelectorAll("details a")].map(a => a.getAttribute("href")),
-    ["/our-story", "/why-we-exist", "/purpose-mission-vision", "/values", "/policies"]);
-  assert.equal(nav.querySelectorAll("details").length, 1);
-  assert.equal(nav.querySelector("details")!.hasAttribute("open"), false);
+  const { document } = dom.window;
+  const menu = document.querySelector(".mobile-site-menu")!;
+  assert.equal(menu.querySelector(":scope > summary")?.textContent, "Menu");
+  assert.equal(menu.hasAttribute("open"), false);
+  const navs = document.querySelectorAll('nav[aria-label="Main navigation"]');
+  assert.equal(navs.length, 2);
+  for (const nav of navs) {
+    assert.deepEqual([...nav.children].map(el => el.tagName === "DETAILS" ? el.querySelector("summary")!.textContent : el.textContent),
+      ["Home", "About", "Explore DYS", "Our Community", "Get Involved", "Contact Us"]);
+    assert.deepEqual([...nav.querySelectorAll(":scope > a")].map(a => a.getAttribute("href")),
+      ["/", "/#explore-dys", "/#our-community", "/get-involved", "/get-involved#contact"]);
+    assert.deepEqual([...nav.querySelectorAll(":scope > details a")].map(a => a.getAttribute("href")),
+      ["/our-story", "/why-we-exist", "/purpose-mission-vision", "/values", "/policies"]);
+    assert.equal(nav.querySelectorAll("details").length, 1);
+    assert.equal(nav.querySelector("details")!.hasAttribute("open"), false);
+  }
   dom.window.close();
 });
 

@@ -7,15 +7,14 @@ import { ChevronDown } from "lucide-react";
 import { aboutLinks } from "@/content/site";
 
 export function SiteNavigation() {
-  const about = useRef<HTMLDetailsElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const closeAbout = () => {
-    if (about.current?.open) about.current.open = false;
-  };
 
   useEffect(() => {
     const dismiss = (event: PointerEvent | FocusEvent) => {
-      if (!about.current?.contains(event.target as Node)) closeAbout();
+      root.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(detail => {
+        if (!detail.contains(event.target as Node)) detail.open = false;
+      });
     };
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("focusin", dismiss);
@@ -26,24 +25,14 @@ export function SiteNavigation() {
   }, []);
 
   const aboutSelected = pathname === "/about" || aboutLinks.some(({ href }) => href === pathname);
-  return (
-    <nav className="site-navigation" aria-label="Main navigation">
+  const navigation = (className: string) => (
+    <nav className={className} aria-label="Main navigation">
       <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
-      <details
-        className="nav-group"
-        ref={about}
-        data-current={aboutSelected || undefined}
-        onKeyDown={event => {
-          if (event.key !== "Escape" || !event.currentTarget.open) return;
-          event.preventDefault();
-          closeAbout();
-          event.currentTarget.querySelector("summary")?.focus();
-        }}
-      >
+      <details className="nav-group" data-current={aboutSelected || undefined}>
         <summary>About<ChevronDown size={16} aria-hidden="true" /></summary>
         <div className="nav-dropdown">
           {aboutLinks.map(({ href, label }) => (
-            <Link key={href} href={href} onClick={closeAbout} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
+            <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
           ))}
         </div>
       </details>
@@ -52,5 +41,33 @@ export function SiteNavigation() {
       <Link href="/get-involved" aria-current={pathname === "/get-involved" ? "page" : undefined}>Get Involved</Link>
       <Link href="/get-involved#contact">Contact Us</Link>
     </nav>
+  );
+
+  return (
+    <div
+      className="navigation-controls"
+      ref={root}
+      onClick={event => {
+        if (!(event.target as Element).closest("a")) return;
+        event.currentTarget.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(detail => { detail.open = false; });
+      }}
+      onKeyDown={event => {
+        if (event.key !== "Escape") return;
+        const detail = (event.target as Element).closest<HTMLDetailsElement>("details[open]");
+        if (!detail) return;
+        event.preventDefault();
+        detail.open = false;
+        detail.querySelector<HTMLElement>(":scope > summary")?.focus();
+      }}
+    >
+      {navigation("site-navigation site-nav-desktop")}
+      <details className="mobile-site-menu" onToggle={event => {
+        const menu = event.currentTarget;
+        if (!menu.open) menu.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(detail => { detail.open = false; });
+      }}>
+        <summary>Menu<ChevronDown size={18} aria-hidden="true" /></summary>
+        {navigation("site-navigation")}
+      </details>
+    </div>
   );
 }
