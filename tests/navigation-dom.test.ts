@@ -22,7 +22,7 @@ test("actual dropdown navigation restores Escape focus and dismisses outside", a
       assert.equal(nav.querySelector('a[href="/our-story"]')?.getAttribute("aria-current"), "page");
       await flush(() => { about.open = true; });
       assert.equal(about.open, true);
-      assert.ok(nav.querySelector(':scope > a[href="/contact"]'));
+      assert.ok(nav.querySelector(':scope > a[href="/get-involved"]'));
       const link = about.querySelector<HTMLAnchorElement>('a[href="/founders-message"]')!;
       link.focus();
       await flush(() => link.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true })));

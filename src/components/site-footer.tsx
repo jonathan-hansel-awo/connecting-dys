@@ -9,23 +9,22 @@ export function SiteFooter() {
       <div className="footer-top">
         <div>
           <Link href="/" className="footer-brand">
-            <Image src={brand.logo} alt="" width={80} height={72} /><span>Connecting DYS CIC</span>
+            <Image src={brand.logo} alt="" width={80} height={72} /><span>Connecting DYS</span>
           </Link>
           <p>{brand.tagline}</p>
-          <p>A community for young people aged 13–24 with Dyspraxia, Dyscalculia, Dysgraphia and Dyslexia, and the families who are part of their journey.</p>
-          <p className="small footer-registration">Connecting DYS CIC is a community-led organisation based in Nottingham, United Kingdom.<br />Company number 16833399. Registered in England and Wales.</p>
+          <p className="small footer-registration">Connecting DYS CIC • Community Interest Company<br />Company Number: 16833399 • Registered in England and Wales.</p>
         </div>
         <nav className="footer-links" aria-label="Footer navigation">
           <Link href="/about">About us</Link>
           <Link href="/our-story">Our story</Link>
-          <Link href="/values">Our BRIDGE values</Link>
+          <Link href="/founders-message">Founder’s message</Link>
           <Link href="/what-we-do">What we do</Link>
           <Link href="/our-approach">Our approach</Link>
-          <Link href="/our-community">Our community</Link>
+          <Link href="/values">Our values</Link>
           <Link href="/support">Support & resources</Link>
           <Link href="/get-involved">Get involved</Link>
           <Link href="/get-involved#register-interest">Register your interest</Link>
-          <Link href="/contact">Contact us</Link>
+          <Link href="/get-involved#contact">Contact</Link>
         </nav>
         <nav aria-label="Learning differences">
           {differences.map((d) => (
@@ -36,11 +35,12 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="footer-bottom">
+        <span>Connecting DYS A community where every DYS mind feels at home.</span>
         <Link href="/policies">Our policies</Link>
-        <Link href="/privacy">Privacy policy</Link>
+        <Link href="/privacy">Privacy</Link>
         <Link href="/safeguarding">Safeguarding</Link>
         <CookieInformation />
-        <Link href="/accessibility">Accessibility &amp; reading</Link>
+        <Link href="/accessibility">Accessibility & reading</Link>
         <a href="https://lordicon.com/">Doodle icons by Lordicon.com</a>
       </div>
     </footer>

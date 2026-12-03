@@ -1,23 +1,21 @@
 import { Children, createElement, isValidElement, type ReactNode } from "react";
 import { EdgeDoodle, editorialDoodles, motifForContent } from "@/components/edge-doodle";
 import supplied from "@/content/supplied-copy.json";
-import revised from "@/content/revised-copy.json";
 import { brandCopy } from "@/lib/brand-copy";
 
 export type SourceBlock = { type: string; text?: string; items?: string[] };
 export type SourceSection = { title: string; blocks: SourceBlock[]; table?: string[][] };
-const originalCopy: Record<string, SourceSection> = Object.fromEntries(
+export const sourceCopy: Record<string, SourceSection> = Object.fromEntries(
   Object.entries(supplied).map(([key, section]) => [key, {
     ...section,
-    title: brandCopy(section.title),
-    blocks: section.blocks.map((block: SourceBlock) => ({
+    title: key === "purpose" ? "Our Purpose" : brandCopy(section.title),
+    blocks: (key === "mission" ? section.blocks.slice(0, 1) : section.blocks).map((block: SourceBlock) => ({
       ...block,
       ...(block.text !== undefined ? { text: brandCopy(block.text) } : {}),
       ...(block.items ? { items: block.items.map(brandCopy) } : {}),
     })),
   }]),
 );
-export const sourceCopy = { ...originalCopy, ...revised } as Record<string, SourceSection>;
 export const panelTones = ["blue", "amber", "teal", "cream", "coral"];
 const toneAt = (tone: string, index: number) => panelTones[(Math.max(0, panelTones.indexOf(tone)) + index) % panelTones.length];
 
@@ -66,9 +64,10 @@ export function ParagraphPanels({ children, tone = "blue" }: { children: ReactNo
 }
 
 const emphasisBySource: Record<string, Record<number, string>> = {
-  why: { 0: "statement" },
+  why: { 2: "quote", 5: "refrain" },
   story: { 0: "lead", 2: "statement", 5: "question", 7: "statement", 9: "statement", 10: "lead", 13: "refrain", 14: "refrain", 15: "refrain", 16: "refrain", 18: "refrain", 19: "refrain", 20: "refrain", 21: "refrain", 22: "statement" },
   founder: { 3: "statement", 6: "statement", 8: "lead" },
+  "approach-community": { 0: "statement" },
 };
 
 export function SourcePanel({ source, level = 2, tone = "blue", id, children, artwork, collapsible = false, initiallyOpen = false, interlude, unboxedTitle = false }: {
