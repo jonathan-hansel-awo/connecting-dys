@@ -31,7 +31,7 @@
 .calm-home .hero-intro { font-size: 1rem; max-width: 44ch; font-weight: 400; }
 .calm-home .hero-composition { margin-bottom: 1rem; }
 .calm-home .hero { padding-bottom: 4rem; min-height: 0; }
-.calm-home :is(.home-principles, .home-building, .home-approach) { padding-block: clamp(3rem, 6vw, 5rem); }
+.calm-home :is(.home-principles, .home-explore-dys, .home-building, .home-community-panel, .home-approach) { padding-block: clamp(3rem, 6vw, 5rem); }
 .calm-home h2 { font-size: clamp(2rem, 3.8vw, 3.2rem); line-height: 1.15; margin-bottom: 1.2rem; }
 .section-intro { max-width: 48ch; }
 .principle-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; list-style: none; padding: 2rem 0; margin: 0; }
@@ -213,7 +213,7 @@ main.reading-page, main.organisation-page, main.game-page { padding-top: .75rem;
 .illustrated-source-header { align-items: start; }
 .about-page .editorial-brand { margin-block-start: 0; }
 .membership-page .editorial-scene { width: min(100%, 25rem); justify-self: center; }
-.membership-page #register-interest, .membership-page #contact { scroll-margin-top: 7rem; }
+.membership-page section[id], #mission-and-vision { scroll-margin-top: 7rem; }
 .footer-top nav.footer-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

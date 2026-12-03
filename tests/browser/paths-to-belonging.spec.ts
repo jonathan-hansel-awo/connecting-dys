@@ -273,9 +273,9 @@ test("no JavaScript leaves explanation, footer and contact routes available", as
     await expect(control(page, "Restart chapter")).toBeDisabled();
     await expect(page.locator("#paths-piece-willow-bend")).toBeDisabled();
     await page.locator("#site-footer").scrollIntoViewIfNeeded();
-    await page.getByRole("navigation", { name: "Footer navigation", exact: true }).getByRole("link", { name: "Contact", exact: true }).click();
+    await page.getByRole("navigation", { name: "Footer navigation", exact: true }).getByRole("link", { name: "Contact us", exact: true }).click();
     await expect(page.locator("main:visible h1")).toBeVisible();
-    await expect(page).toHaveURL(/\/get-involved#contact$/);
+    await expect(page).toHaveURL(/\/contact$/);
   } finally { await context.close(); }
 });
 
@@ -286,8 +286,8 @@ test("failed game script leaves the section fallback and footer navigation usabl
   expect(await page.evaluate(() => scrollY)).toBeLessThanOrEqual(1);
   await page.getByRole("link", { name: "Continue exploring", exact: true }).click();
   await expect(page.locator("#site-footer")).toBeFocused();
-  await page.getByRole("navigation", { name: "Footer navigation", exact: true }).getByRole("link", { name: "Contact", exact: true }).click();
-  await expect(page).toHaveURL(/\/get-involved#contact$/);
+  await page.getByRole("navigation", { name: "Footer navigation", exact: true }).getByRole("link", { name: "Contact us", exact: true }).click();
+  await expect(page).toHaveURL(/\/contact$/);
 });
 
 test("a slow game script preserves the visible board and does not steal focus or scroll", async ({ page }) => {

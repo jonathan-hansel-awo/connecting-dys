@@ -32,7 +32,7 @@ test("dark mode lives only in Reading settings, persists and restores light colo
   await expect(page.getByRole("button", { name: "Slate blue", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
   await page.screenshot({ path: info.outputPath("dark-home.png") });
-  await page.locator(".hero .hero-actions .button").click();
+  await page.locator(".hero").getByRole("link", { name: "Register Your Interest", exact: true }).click();
   await expect(page).toHaveURL(/\/get-involved#register-interest$/);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
@@ -124,7 +124,7 @@ test("all dark public routes pass rendered accessibility", async ({ page }, info
   test.skip(info.project.name !== "desktop", "Shared routes audited once; homepage/preferences covered in every viewport.");
   await ready(page);
   await setDarkMode(page, true);
-  for (const route of ["/", "/about", "/our-story", "/founders-message", "/paths-to-belonging", "/what-we-do", "/our-approach", "/values", "/support", "/contact", "/get-involved", "/accessibility", "/dyslexia", "/dyspraxia", "/dyscalculia", "/dysgraphia"]) {
+  for (const route of ["/", "/about", "/our-story", "/founders-message", "/paths-to-belonging", "/what-we-do", "/our-approach", "/values", "/our-community", "/families-and-carers", "/support", "/contact", "/get-involved", "/accessibility", "/dyslexia", "/dyspraxia", "/dyscalculia", "/dysgraphia"]) {
     await page.goto(route);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect((await audit(page)).violations, route).toEqual([]);

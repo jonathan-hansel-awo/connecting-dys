@@ -1,5 +1,5 @@
-.home-principles > h2, .home-principles > .section-intro { text-align: center; }
-.home-principles > .section-intro { margin-inline: auto; }
+:is(.home-principles, .home-explore-dys) > :is(h2, .section-intro) { text-align: center; }
+:is(.home-principles, .home-explore-dys) > .section-intro { margin-inline: auto; }
 .home-principles > .text-link { display: block; width: fit-content; margin-inline: auto; }
 .principle-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .principle-list .principle-card {

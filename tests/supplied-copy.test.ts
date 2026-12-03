@@ -8,13 +8,16 @@ import { backgrounds } from "../src/lib/preferences.ts";
 const fingerprints: Record<string, string> = JSON.parse(fs.readFileSync("tests/fixtures/supplied-copy-sha256.json", "utf8"));
 const policySources = JSON.parse(fs.readFileSync("src/content/policy-source-keys.json", "utf8"));
 const routeSources: Record<string, string[]> = {
-  about: ["why", "mission", "vision", "goal", "purpose"],
+  about: ["about-connecting-dys", "who-we-are", "why", "what-we-stand-for", "purpose", "mission", "vision"],
   "our-story": ["story"],
   "founders-message": ["founder"],
-  "what-we-do": ["work-intro", ...Array.from({ length: 8 }, (_, i) => `work-${i + 1}`)],
-  "our-approach": ["approach-intro", "how", "commitment", "approach-community", "approach-design", "approach-grow", "approach-social", "approach-awareness", "approach-infrastructure", "approach-gets", "approach-goals", "approach-intend"],
+  "what-we-do": ["work-intro", ...Array.from({ length: 6 }, (_, i) => `work-${i + 1}`), "how-we-bring-it-together"],
+  "our-approach": ["approach-intro", ...Array.from({ length: 5 }, (_, i) => `approach-${i + 1}`), "commitment"],
   values: ["values-summary", ...[..."BRIDGE"].map(letter => `value-${letter}`)],
-  "get-involved": [],
+  "our-community": ["community-intro", "connect", "share", "discover", "community-activities", "community-young-people"],
+  "families-and-carers": ["families-and-carers", "working-together", "family-final-message"],
+  "get-involved": ["become-part-of-our-community", "support-our-community"],
+  contact: ["contact-intro"],
   support: ["support-peer", "support-family", "support-workshops", "support-forums"],
   accessibility: ["accessibility"], confidentiality: ["confidentiality"],
   cookies: ["cookies-original"], disclaimer: ["disclaimer"], "data-retention": ["data-retention"],
@@ -22,6 +25,7 @@ const routeSources: Record<string, string[]> = {
   privacy: ["privacy-notice", ...policySources["privacy-policy"]],
 };
 const supplied = JSON.parse(fs.readFileSync("src/content/supplied-copy.json", "utf8"));
+const revised = JSON.parse(fs.readFileSync("src/content/revised-copy.json", "utf8"));
 const brandCopy = (text: string) => text.replaceAll("connectingdys@gmail.com", "info@conectingdys.org.uk").replace(/\bDys\b/g, "DYS").replace(/\bConnecting DYS CIC\b/g, "Connecting DYS");
 const normalize = (text: string) => text.replace(/\s+/g, " ").trim();
 const conditionName = /\b(?:Dyslexia|Dyspraxia|Dyscalculia|Dysgraphia)\b/gi;
@@ -49,16 +53,14 @@ function originalSourceText(panel: Element) {
 
 
 test("full-length editorial and policy copy stays intact on its dedicated pages", () => {
-  const seen = new Set<string>();
+  const renderedRevised = new Set<string>();
   for (const [route, sources] of Object.entries(routeSources)) {
     const dom = new JSDOM(fs.readFileSync(`.next/server/app/${route}.html`, "utf8"));
     const doc = dom.window.document;
     for (const source of sources) {
       const panel = doc.querySelector(`[data-source-id="${source}"]`);
       assert.ok(panel, `${route}: missing ${source}`);
-      const text = originalSourceText(panel);
-      // Keep the original source fingerprints, allowing only Mary's named edits.
-      const raw = supplied[source];
+      const raw = revised[source] ?? supplied[source];
       const expected = doc.createElement("section");
       const heading = doc.createElement("h2");
       heading.textContent = raw.title;
@@ -79,24 +81,25 @@ test("full-length editorial and policy copy stays intact on its dedicated pages"
       if (raw.table) for (const row of raw.table) for (const cell of row) {
         const node = doc.createElement("td"); node.textContent = cell; expected.append(node);
       }
-      assert.equal(createHash("sha256").update(originalSourceText(expected)).digest("hex"), fingerprints[source], `original source changed: ${source}`);
-      for (const node of expected.querySelectorAll("h2,h3,p,li")) node.textContent = brandCopy(node.textContent || "");
-      if (source === "purpose") heading.textContent = "Our Purpose";
-      if (source === "mission") expected.querySelectorAll("p")[1]?.remove();
-      assert.equal(text, originalSourceText(expected), `${route}: only approved copy edits are permitted in ${source}`);
+      if (revised[source]) {
+        const text = (section: Element) => normalize([...section.querySelectorAll("h1,h2,h3,h4,h5,h6,p,li")].map(node => node.textContent).join(" "));
+        assert.equal(text(panel), text(expected), `${route}: revised copy changed in ${source}`);
+        renderedRevised.add(source);
+      } else {
+        assert.equal(createHash("sha256").update(originalSourceText(expected)).digest("hex"), fingerprints[source], `original source changed: ${source}`);
+        for (const node of expected.querySelectorAll("h2,h3,p,li")) node.textContent = brandCopy(node.textContent || "");
+        assert.equal(originalSourceText(panel), originalSourceText(expected), `${route}: original copy changed in ${source}`);
+      }
       if (panel.matches("details")) assert.ok(panel.querySelector(":scope > summary h2"), "collapsible policy has an accessible section title");
       assert.equal(panel.querySelectorAll("details").length, 0, "source text is not buried in nested disclosures");
       for (const box of panel.querySelectorAll(".copy-panel")) {
         assert.ok(box.querySelectorAll(":scope > p").length <= 1, `${route}/${source}: paragraphs must use separate boxes`);
       }
-      seen.add(source);
     }
     assert.ok(doc.querySelector("main .copy-panel"), `${route}: missing reading panels`);
     dom.window.close();
   }
-  // Marie requested shorter home summaries and removal of the repeated About introduction.
-  const summarised = ["home-intro", "home-stand", "home-conditions", "home-approach", "home-work", "home-who", "home-invitation", "home-footer", "about-intro", "different", "about-work", "goal-young", "who-join"];
-  assert.deepEqual(Object.keys(fingerprints).filter(key => !seen.has(key)).sort(), summarised.sort());
+  assert.deepEqual([...renderedRevised].sort(), Object.keys(revised).sort());
 });
 
 function declarations(body: string) {

@@ -102,3 +102,31 @@ export const differenceDetails = {
     "prevalence": "Dyslexia is estimated to affect around 10% of the UK population, with approximately 4% experiencing severe difficulties."
   }
 } as const;
+
+// Further reading and misconceptions for each condition, using the linked guidance.
+export const differenceGuidance = {
+  dyspraxia: {
+    myth: "Dyspraxia affects intelligence.",
+    explanation: "Developmental coordination disorder can make everyday movement and coordination harder. These difficulties do not tell you how intelligent someone is, though they may affect how easily that person takes part in learning.",
+    source: "NHS guidance on developmental coordination disorder",
+    href: "https://www.nhs.uk/conditions/developmental-coordination-disorder-dyspraxia/",
+  },
+  dyscalculia: {
+    myth: "Anyone who finds maths difficult has dyscalculia.",
+    explanation: "People can find maths difficult for many reasons. Dyscalculia involves significant difficulties with number sense, such as understanding quantities and how numbers relate to each other.",
+    source: "British Dyslexia Association guidance on dyscalculia",
+    href: "https://www.bdadyslexia.org.uk/dyscalculia/how-can-i-identify-dyscalculia",
+  },
+  dysgraphia: {
+    myth: "Dysgraphia is just untidy handwriting.",
+    explanation: "Dysgraphia can affect the effort of handwriting as well as spelling and putting ideas into words on the page. Handwriting appearance alone gives an incomplete picture.",
+    source: "International Dyslexia Association guidance on dysgraphia",
+    href: "https://dyslexiaida.org/understanding-dysgraphia-2/",
+  },
+  dyslexia: {
+    myth: "Dyslexia only affects reading and spelling.",
+    explanation: "Reading and spelling are central to dyslexia. Some people also find it harder to process or remember information they see or hear, which can affect tasks such as following instructions or getting organised.",
+    source: "British Dyslexia Association guidance on dyslexia",
+    href: "https://www.bdadyslexia.org.uk/dyslexia/about-dyslexia/what-is-dyslexia",
+  },
+} as const;

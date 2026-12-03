@@ -18,9 +18,11 @@ const routes = [
   "what-we-do",
   "our-approach",
   "values",
+  "our-community",
+  "families-and-carers",
   "support",
-  
   "get-involved",
+  "contact",
   "accessibility",
   "dyslexia",
   "dyspraxia",
@@ -77,20 +79,17 @@ test("inline journey exposes its first board before hydration and keeps the foot
   dom.window.close();
 });
 
-test("homepage stays brief, illustrated and free of detailed topic/story duplication", () => {
+test("homepage follows the revised copy order and retains the illustrated scenes", () => {
   const dom = page(); const doc = dom.window.document;
   assert.deepEqual([...doc.querySelectorAll("main > section")].map(s => s.getAttribute("aria-labelledby")),
-    ["hero-title", "paths-title", "stand-title", "recognition-title", "support-title", "approach-title", "invitation-title"]);
+    ["hero-title", "paths-title", "recognition-title", "explore-dys-title", "approach-title", "stand-title", "support-title", "community-model-title", "families-title", "our-community-title", "invitation-title", "final-message-title"]);
   assert.equal(doc.querySelectorAll("main .difference-row, main [data-source-id], main .about-home").length, 0);
   assert.equal(doc.querySelectorAll(".hero-copy .copy-panel").length, 0, "the welcome is an open banner");
-  assert.equal(doc.querySelectorAll(".hero-actions a").length, 3);
+  assert.equal(doc.querySelectorAll(".hero .hero-actions a, .invitation .hero-actions a").length, 4);
   assert.equal(doc.querySelectorAll(".hero-dys-embrace img, .recognition-photo, .home-approach .bridge-artwork").length, 3);
-  assert.equal(doc.querySelectorAll(".principle-list li").length, 4);
+  assert.equal(doc.querySelectorAll(".home-principles .principle-list li").length, 4);
+  assert.deepEqual([...doc.querySelectorAll(".condition-preview a")].map(a => a.getAttribute("href")), ["/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia"]);
   assert.equal(doc.querySelectorAll("main > [data-paths-section]").length, 1);
-  const copy = doc.querySelector("main")!.cloneNode(true) as Element;
-  copy.querySelector("[data-paths-section]")!.remove();
-  const words = copy.textContent!.trim().split(/\s+/).length;
-  assert.ok(words < 650, `homepage has ${words} words`);
   assert.ok(doc.querySelector(".recognition-figure figcaption")?.textContent?.includes("Background edited for privacy"));
   assert.equal(doc.querySelectorAll("header .settings-trigger").length, 0);
   assert.equal(doc.querySelectorAll('.reading-toolbar .settings-trigger[aria-haspopup="dialog"]').length, 1);
@@ -121,15 +120,15 @@ test("desktop and mobile navigation expose the same grouped destinations without
   const desktop = doc.querySelector('nav[aria-label="Main navigation"]')!;
   const mobile = doc.querySelector('nav[aria-label="Mobile navigation"]')!;
   for (const nav of [desktop, mobile]) {
-    assert.deepEqual([...nav.querySelectorAll("summary")].map(n => n.textContent), ["About"]);
+    assert.deepEqual([...nav.querySelectorAll("summary")].map(n => n.textContent), ["About Us", "Explore DYS", "Our Community", "Get Involved"]);
     assert.ok(nav.querySelector('a[href="/founders-message"]'));
     assert.ok(nav.querySelector('a[href="/our-story"]'));
     for (const slug of ["dyspraxia", "dyscalculia", "dysgraphia", "dyslexia"]) {
-      assert.ok(nav.querySelector(`:scope > a[href="/${slug}"]`), `${slug} has a direct menu link`);
+      assert.ok(nav.querySelector(`.nav-group:nth-of-type(2) a[href="/${slug}"]`), `${slug} has a direct menu link`);
     }
     assert.ok(nav.querySelector('.nav-group:first-of-type a[href="/policies"]'));
-    assert.ok(nav.querySelector(':scope > a[href="/get-involved"]'));
-    assert.deepEqual([...nav.children].map(el => el.tagName === "DETAILS" ? el.querySelector("summary")!.textContent : el.textContent), ["Home", "About", "Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia", "Get involved"]);
+    assert.ok(nav.querySelector(':scope > a[href="/contact"]'));
+    assert.deepEqual([...nav.children].map(el => el.tagName === "DETAILS" ? el.querySelector("summary")!.textContent : el.textContent), ["Home", "About Us", "Explore DYS", "Our Community", "Get Involved", "Contact Us"]);
     for (const path of ["/support", "/accessibility", "/paths-to-belonging", "/#paths-to-belonging"]) assert.equal(nav.querySelector(`a[href="${path}"]`), null);
   }
   assert.deepEqual([...desktop.querySelectorAll("a")].map(a => a.getAttribute("href")), [...mobile.querySelectorAll("a")].map(a => a.getAttribute("href")));
@@ -140,12 +139,12 @@ test("mission and vision retain the latest supplied statements and are directly 
   const dom = page("about");
   const content = dom.window.document.querySelector("#mission-and-vision")!;
   assert.ok(content);
-  assert.ok(content.textContent?.includes("To reduce isolation among DYS individuals and families by building inclusive, community-led spaces rooted in lived experience, connection, and shared understanding."));
-  assert.ok(content.textContent?.includes("A society where DYS individuals and families are connected, confident, and supported by communities that understand them not in isolation, but together."));
+  assert.ok(content.textContent?.includes("To build a welcoming and inclusive social community where young people"));
+  assert.ok(content.textContent?.includes("A future where every young person with a DYS condition can thrive"));
   assert.equal(content.querySelectorAll("details").length, 0, "the complete statements are visible without opening disclosures");
-  assert.equal(content.querySelectorAll(".source-section").length, 4);
-  assert.equal(content.querySelectorAll(".copy-panel").length, 6, "each approved mission, vision, goal and purpose paragraph has its own panel");
-  assert.equal(content.querySelector('[data-source-id="mission"]')!.querySelectorAll("p").length, 1);
+  assert.deepEqual([...content.querySelectorAll(".source-section")].map(section => section.getAttribute("data-source-id")), ["purpose", "mission", "vision"]);
+  assert.equal(content.querySelectorAll(".copy-panel").length, 9, "each purpose, mission and vision paragraph has its own panel");
+  assert.equal(content.querySelector('[data-source-id="mission"]')!.querySelectorAll("p").length, 2);
   assert.ok(!content.textContent?.includes("We deliver non-clinical, relational support"));
   dom.window.close();
 });
@@ -194,34 +193,30 @@ test("production routes have complete semantic content without JavaScript", () =
 });
 
 test("all internal route links and fragments resolve in production HTML", () => {
-  for (const route of routes) {
+  const site = new Map(routes.map(route => {
     const dom = page(route);
-    for (const link of dom.window.document.querySelectorAll("a[href]")) {
-      const url = new URL(link.getAttribute("href")!, dom.window.location.href);
-      if (url.origin !== dom.window.location.origin) continue;
+    const doc = dom.window.document;
+    const ids = new Set([...doc.querySelectorAll("[id]")].map(element => element.id));
+    const links = [...doc.querySelectorAll("a[href]")].map(link => new URL(link.getAttribute("href")!, dom.window.location.href));
+    const origin = dom.window.location.origin;
+    dom.window.close();
+    return [route, { ids, links, origin }] as const;
+  }));
+
+  for (const [route, { links, origin }] of site) {
+    for (const url of links) {
+      if (url.origin !== origin) continue;
       if (url.pathname.startsWith("/documents/")) {
         assert.ok(fs.statSync(path.join(root, "public", url.pathname)).size > 1000, `${route}: missing download ${url.pathname}`);
         continue;
       }
-      const destination = decodeURIComponent(url.pathname)
-        .replace(/^\//, "")
-        .replace(/\/$/, "");
-      assert.ok(
-        routes.includes(destination),
-        `${route}: unknown route ${url.pathname}`,
-      );
+      const destination = decodeURIComponent(url.pathname).replace(/^\//, "").replace(/\/$/, "");
+      const target = site.get(destination);
+      assert.ok(target, `${route}: unknown route ${url.pathname}`);
       if (url.hash) {
-        const target = page(destination);
-        assert.ok(
-          target.window.document.getElementById(
-            decodeURIComponent(url.hash.slice(1)),
-          ),
-          `${route}: missing ${url.hash}`,
-        );
-        target.window.close();
+        assert.ok(target.ids.has(decodeURIComponent(url.hash.slice(1))), `${route}: missing ${url.hash}`);
       }
     }
-    dom.window.close();
   }
 });
 
@@ -498,10 +493,10 @@ test("dark mode restores before paint, validates old storage and preserves the l
 });
 
 
-test("About Us contains only the five requested content sections", () => {
+test("About Us follows the revised section order", () => {
   const dom = page("about");
   const main = dom.window.document.querySelector("main")!;
-  assert.deepEqual([...main.querySelectorAll("[data-source-id]")].map(section => section.getAttribute("data-source-id")), ["why", "mission", "vision", "goal", "purpose"]);
+  assert.deepEqual([...main.querySelectorAll("[data-source-id]")].map(section => section.getAttribute("data-source-id")), ["about-connecting-dys", "who-we-are", "why", "what-we-stand-for", "purpose", "mission", "vision"]);
   assert.equal(main.querySelector("h1")!.textContent, "About Us");
   dom.window.close();
 });
@@ -552,7 +547,7 @@ test("editorial hierarchy, photo variety and native policy disclosures are prese
 test("corner illustrations stay decorative, complete and matched to their subject", () => {
   const about = page("about");
   const doc = about.window.document;
-  const expected = { why: "connection", mission: "path", vision: "bridge", goal: "growth" };
+  const expected = { why: "connection", mission: "path", vision: "bridge" };
   for (const [source, motif] of Object.entries(expected)) {
     const doodle = doc.querySelector(`[data-source-id="${source}"] .edge-doodle`)!;
     assert.ok(doodle, source);
@@ -564,7 +559,7 @@ test("corner illustrations stay decorative, complete and matched to their subjec
   }
   assert.ok(doc.querySelector(".edge-doodle svg [opacity]"), "duotone illustrations include their secondary colour layer");
   about.window.close();
-  for (const route of ["about", "our-story", "founders-message", "our-approach", "what-we-do", "values", "support", "get-involved",   "accessibility", "dyspraxia", "dyscalculia", "dysgraphia", "dyslexia", "policies", "privacy", "safeguarding", "data-retention"]) {
+  for (const route of ["about", "our-story", "founders-message", "our-approach", "what-we-do", "values", "our-community", "families-and-carers", "support", "get-involved", "contact", "accessibility", "dyspraxia", "dyscalculia", "dysgraphia", "dyslexia", "policies", "privacy", "safeguarding", "data-retention"]) {
     const dom = page(route);
     for (const panel of dom.window.document.querySelectorAll("main .copy-panel:not(.condition-sign-grid > li)")) {
       assert.equal(panel.querySelectorAll(":scope > .edge-doodle, :scope > summary > .edge-doodle").length, 1, `${route}: every content box has one corner illustration`);
@@ -608,7 +603,7 @@ test("company registration stays in the footer and the public brand is uppercase
     const dom = page(route); const doc = dom.window.document;
     assert.ok(!/\bConnecting DYS CIC\b/.test(doc.querySelector("main")!.textContent || ""), route);
     assert.ok(!/\bConnecting Dys\b/.test(doc.body.textContent || ""), route);
-    assert.match(doc.querySelector(".footer-registration")!.textContent || "", /Connecting DYS CIC • Community Interest CompanyCompany Number: 16833399 • Registered in England and Wales\./);
+    assert.match(doc.querySelector(".footer-registration")!.textContent || "", /Connecting DYS CIC is a community-led organisation based in Nottingham, United Kingdom\.Company number 16833399\. Registered in England and Wales\./);
     assert.ok(doc.querySelector(".footer-brand img"));
     dom.window.close();
   }
@@ -661,7 +656,7 @@ test("interest forms start collapsed in native disclosures and welcome uses a de
   assert.equal(home.window.document.querySelectorAll(".hero-note,.hero-wordmark").length, 0);
   assert.equal(home.window.document.querySelector("[data-hero-backdrop]")!.getAttribute("aria-hidden"), "true");
   assert.equal(home.window.document.querySelectorAll(".home-building .home-nested-panel .nested-panel").length, 2);
-  assert.equal(home.window.document.querySelectorAll(".home-building .building-columns li").length, 10);
+  assert.equal(home.window.document.querySelectorAll(".home-building .building-columns li").length, 5);
   assert.equal(home.window.document.querySelectorAll(".home-approach .nested-panel ul li").length, 5);
   home.window.close();
 });
