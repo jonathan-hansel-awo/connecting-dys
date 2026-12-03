@@ -1,54 +1,77 @@
 import { test, expect } from "@playwright/test";
 
-async function navFor(page: import("@playwright/test").Page) {
-  const menu = page.locator(".nav-shell > summary");
-  if (await menu.isVisible()) {
-    if ((await page.locator(".nav-shell").getAttribute("open")) === null) await menu.click();
-    return page.getByRole("navigation", { name: "Mobile navigation", exact: true });
-  }
-  return page.getByRole("navigation", { name: "Main navigation", exact: true });
-}
-
-test("grouped menu supports keyboard, Escape, outside dismissal and real route selection", async ({ page }) => {
+test("visible navigation and the About dropdown support keyboard and pointer interaction", async ({ page }) => {
   await page.goto("/");
-  let nav = await navFor(page);
-  const about = nav.locator(".nav-group").filter({ has: page.locator("summary", { hasText: /^About$/ }) });
-  await about.locator("summary").press("Enter");
+  const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
+  const about = nav.locator("details");
+  const summary = about.locator("summary");
+  await expect(nav.locator(":scope > a")).toHaveText(["Home", "Explore DYS", "Our Community", "Get Involved", "Contact Us"]);
+  for (const link of await nav.locator(":scope > a").all()) await expect(link).toBeVisible();
+  await expect(about).not.toHaveAttribute("open");
+  await summary.press("Enter");
   await expect(about).toHaveAttribute("open", "");
-  await about.getByRole("link", { name: "Founder’s message", exact: true }).focus();
+  await about.getByRole("link", { name: "Why We Exist", exact: true }).focus();
   await page.keyboard.press("Escape");
   await expect(about).not.toHaveAttribute("open");
-  await expect(about.locator("summary")).toBeFocused();
-  await about.locator("summary").click();
+  await expect(summary).toBeFocused();
+  await summary.click();
   await page.locator(".site-header").click({ position: { x: 4, y: 4 } });
-  await expect(page.locator(".site-navigation details[open]")).toHaveCount(0);
-  nav = await navFor(page);
-  await nav.locator("summary").filter({ hasText: /^About$/ }).click();
-  await nav.getByRole("link", { name: "Our story", exact: true }).click();
-  await expect(page.locator("main:visible h1")).toHaveText("Our Story");
-  await expect(page.locator("main:visible [data-source-id]")).toHaveCount(1);
-  await expect(page.locator(".site-navigation details[open]")).toHaveCount(0);
+  await expect(about).not.toHaveAttribute("open");
 });
 
-test("all four DYS pages are reached from the menu and have their own illustrated content", async ({ page }) => {
+test("each About link opens the dedicated page or policies", async ({ page }, info) => {
   await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
+  const about = nav.locator("details");
+  const entries = [
+    ["Our Story", "/our-story"],
+    ["Why We Exist", "/why-we-exist"],
+    ["Our Purpose, Mission and Vision", "/purpose-mission-vision"],
+    ["Our BRIDGE Values", "/values"],
+    ["Our Policies", "/policies"],
+  ];
+  for (const [index, [label, path]] of entries.entries()) {
+    await about.locator("summary").click();
+    await expect(about.getByRole("link")).toHaveText(entries.map(([name]) => name));
+    if (index === 0) await page.screenshot({ path: info.outputPath("about-dropdown.png") });
+    await about.getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.locator("main:visible h1")).toHaveText(label);
+    await expect(about).not.toHaveAttribute("open");
+    await expect(about.locator(`a[href="${path}"]`)).toHaveAttribute("aria-current", "page");
+  }
+  await page.goto("/founders-message");
+  await expect(page).toHaveURL("/our-story");
+});
+
+test("Explore DYS leads to all four illustrated condition pages", async ({ page }) => {
+  const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
+  await page.goto("/");
+  await nav.getByRole("link", { name: "Our Community", exact: true }).click();
+  await expect(page).toHaveURL("/#our-community");
+  await nav.getByRole("link", { name: "Contact Us", exact: true }).click();
+  await expect(page).toHaveURL("/get-involved#contact");
   for (const name of ["Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia"]) {
-    const nav = await navFor(page);
-    await nav.getByRole("link", { name, exact: true }).click();
+    await nav.getByRole("link", { name: "Explore DYS", exact: true }).click();
+    await expect(page).toHaveURL("/#explore-dys");
+    await page.locator("#explore-dys").getByRole("link", { name: `Explore ${name}`, exact: true }).click();
     await expect(page.locator("main:visible h1")).toHaveText(name);
     await expect(page.locator("main:visible .topic-art img")).toBeVisible();
     await expect(page.locator("main:visible .condition-sign-grid li")).toHaveCount(name === "Dyscalculia" ? 3 : 4);
-    await expect(page.locator(".site-navigation details[open]")).toHaveCount(0);
   }
 });
 
-test("native dropdowns and topic routes also work without JavaScript", async ({ browser }, info) => {
+test("visible links and the About dropdown work without JavaScript", async ({ browser }, info) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: info.project.use.baseURL, viewport: info.project.use.viewport });
   try {
     const page = await context.newPage();
     await page.goto("/");
-    const nav = await navFor(page);
-    await nav.getByRole("link", { name: "Dysgraphia", exact: true }).click();
+    const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
+    await nav.locator("summary").click();
+    await nav.getByRole("link", { name: "Why We Exist", exact: true }).click();
+    await expect(page.locator("main:visible h1")).toHaveText("Why We Exist");
+    await nav.getByRole("link", { name: "Explore DYS", exact: true }).click();
+    await page.locator("#explore-dys").getByRole("link", { name: "Explore Dysgraphia", exact: true }).click();
     await expect(page.locator("main:visible h1")).toHaveText("Dysgraphia");
   } finally { await context.close(); }
 });
@@ -60,9 +83,8 @@ test("About starts promptly and the welcome logo sits behind the title", async (
   await expect(heading).toBeVisible();
   const gap = await heading.evaluate(el => el.getBoundingClientRect().top) - await page.locator(".about-page").evaluate(el => el.getBoundingClientRect().top);
   expect(gap).toBeLessThan(32);
-  await expect(page.locator('[data-source-id="mission"] p')).toHaveCount(1);
-  const sections = await page.locator("main:visible [data-source-id]").evaluateAll(elements => elements.map(el => el.getAttribute("data-source-id")));
-  expect(sections).toEqual(["why", "mission", "vision", "goal", "purpose"]);
+  await expect(page.locator("main:visible [data-source-id]")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "About Connecting DYS" }).getByRole("link")).toHaveCount(5);
   for (const dark of [false, true]) {
     await page.getByRole("button", { name: "Reading settings", exact: true }).click();
     await page.getByRole("checkbox", { name: "Dark mode", exact: true }).setChecked(dark);
@@ -84,7 +106,7 @@ test("About starts promptly and the welcome logo sits behind the title", async (
 });
 
 test("reading panels share the icon band and emphasise standalone thoughts", async ({ page }, info) => {
-  await page.goto("/about");
+  await page.goto("/why-we-exist");
   await page.getByRole("button", { name: "Reading settings", exact: true }).click();
   await page.keyboard.press("Escape");
   await page.evaluate(() => document.fonts.ready);
@@ -104,26 +126,22 @@ test("reading panels share the icon band and emphasise standalone thoughts", asy
         rect.top < image.bottom && rect.bottom > image.top);
       return [{ topGap: text.getBoundingClientRect().top - image.top, collision }];
     }));
-    expect(panels.length).toBeGreaterThan(5);
+    expect(panels.length).toBe(5);
     for (const panel of panels) {
       expect(Math.abs(panel.topGap)).toBeLessThanOrEqual(4);
       expect(panel.collision).toBe(false);
     }
-    const emphasis = await page.locator('[data-source-id="why"] .editorial-quote').evaluate(el => ({
+    const emphasis = await page.locator('[data-source-id="why"] .editorial-statement').first().evaluate(el => ({
       weight: Number(getComputedStyle(el).fontWeight),
       size: parseFloat(getComputedStyle(el).fontSize),
-      body: parseFloat(getComputedStyle(document.querySelector('[data-source-id="why"] p')!).fontSize),
+      body: parseFloat(getComputedStyle(document.querySelector('[data-source-id="why"] p:not([class])')!).fontSize),
     }));
     expect(emphasis.weight).toBeGreaterThanOrEqual(700);
     expect(emphasis.size).toBeGreaterThan(emphasis.body);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-    await page.screenshot({ path: info.outputPath(`compact-about-${dark ? "dark" : "light"}.png`), fullPage: true });
+    await page.screenshot({ path: info.outputPath(`why-we-exist-${dark ? "dark" : "light"}.png`), fullPage: true });
   }
-  if ((page.viewportSize()?.width || 0) > 760) {
-    const logo = await page.locator(".editorial-brand").boundingBox();
-    const heading = await page.locator(".editorial-heading h1").boundingBox();
-    expect(logo!.y).toBeLessThan(heading!.y);
-  }
+
 });
 
 test("Get involved combines the illustration, forms and contact details", async ({ page }, info) => {
@@ -223,7 +241,7 @@ test("policy previews and links work without JavaScript", async ({ browser }, in
 test("organisation titles and varied artwork stay outside reading boxes", async ({ page }) => {
   await page.goto("/about");
   const titleStyle = await page.locator("main:visible h1").evaluate(el => { const style = getComputedStyle(el); return { size: style.fontSize, family: style.fontFamily, weight: style.fontWeight, lineHeight: style.lineHeight }; });
-  for (const route of ["/our-story", "/founders-message", "/what-we-do", "/our-approach", "/values", "/get-involved", "/accessibility", "/paths-to-belonging", "/policies", "/privacy"]) {
+  for (const route of ["/our-story", "/why-we-exist", "/purpose-mission-vision", "/what-we-do", "/our-approach", "/values", "/get-involved", "/accessibility", "/paths-to-belonging", "/policies", "/privacy"]) {
     await page.goto(route);
     const title = page.locator("main:visible h1");
     expect(await title.evaluate(el => !!el.closest(".copy-panel")), route).toBe(false);

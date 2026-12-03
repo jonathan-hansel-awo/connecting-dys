@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { brand, differences } from "@/content/site";
+import { aboutLinks, brand, differences } from "@/content/site";
 import { CookieInformation } from "@/components/cookie-notice";
 
 export function SiteFooter() {
@@ -16,11 +16,8 @@ export function SiteFooter() {
         </div>
         <nav className="footer-links" aria-label="Footer navigation">
           <Link href="/about">About us</Link>
-          <Link href="/our-story">Our story</Link>
-          <Link href="/founders-message">Founder’s message</Link>
+          {aboutLinks.slice(0, -1).map(({ href, label }) => <Link href={href} key={href}>{label}</Link>)}
           <Link href="/what-we-do">What we do</Link>
-          <Link href="/our-approach">Our approach</Link>
-          <Link href="/values">Our values</Link>
           <Link href="/support">Support & resources</Link>
           <Link href="/get-involved">Get involved</Link>
           <Link href="/get-involved#register-interest">Register your interest</Link>

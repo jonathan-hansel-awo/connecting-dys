@@ -61,3 +61,11 @@ export const connectionChapters = [
   },
 ];
 export const originalSite = "https://dys-connect-hub.base44.app";
+
+export const aboutLinks = [
+  { href: "/our-story", label: "Our Story" },
+  { href: "/why-we-exist", label: "Why We Exist" },
+  { href: "/purpose-mission-vision", label: "Our Purpose, Mission and Vision" },
+  { href: "/values", label: "Our BRIDGE Values" },
+  { href: "/policies", label: "Our Policies" },
+] as const;

@@ -124,7 +124,7 @@ test("all dark public routes pass rendered accessibility", async ({ page }, info
   test.skip(info.project.name !== "desktop", "Shared routes audited once; homepage/preferences covered in every viewport.");
   await ready(page);
   await setDarkMode(page, true);
-  for (const route of ["/", "/about", "/our-story", "/founders-message", "/paths-to-belonging", "/what-we-do", "/our-approach", "/values", "/support", "/contact", "/get-involved", "/accessibility", "/dyslexia", "/dyspraxia", "/dyscalculia", "/dysgraphia"]) {
+  for (const route of ["/", "/about", "/our-story", "/why-we-exist", "/purpose-mission-vision", "/paths-to-belonging", "/what-we-do", "/our-approach", "/values", "/support", "/contact", "/get-involved", "/accessibility", "/dyslexia", "/dyspraxia", "/dyscalculia", "/dysgraphia"]) {
     await page.goto(route);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect((await audit(page)).violations, route).toEqual([]);

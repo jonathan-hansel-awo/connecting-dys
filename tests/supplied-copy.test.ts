@@ -4,13 +4,14 @@ import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { JSDOM } from "jsdom";
 import { backgrounds } from "../src/lib/preferences.ts";
+import { aboutCopy, bridgeClosing } from "../src/content/about-copy.ts";
 
 const fingerprints: Record<string, string> = JSON.parse(fs.readFileSync("tests/fixtures/supplied-copy-sha256.json", "utf8"));
 const policySources = JSON.parse(fs.readFileSync("src/content/policy-source-keys.json", "utf8"));
 const routeSources: Record<string, string[]> = {
-  about: ["why", "mission", "vision", "goal", "purpose"],
+  "why-we-exist": ["why"],
+  "purpose-mission-vision": ["purpose", "mission", "vision"],
   "our-story": ["story"],
-  "founders-message": ["founder"],
   "what-we-do": ["work-intro", ...Array.from({ length: 8 }, (_, i) => `work-${i + 1}`)],
   "our-approach": ["approach-intro", "how", "commitment", "approach-community", "approach-design", "approach-grow", "approach-social", "approach-awareness", "approach-infrastructure", "approach-gets", "approach-goals", "approach-intend"],
   values: ["values-summary", ...[..."BRIDGE"].map(letter => `value-${letter}`)],
@@ -57,6 +58,7 @@ test("full-length editorial and policy copy stays intact on its dedicated pages"
       const panel = doc.querySelector(`[data-source-id="${source}"]`);
       assert.ok(panel, `${route}: missing ${source}`);
       const text = originalSourceText(panel);
+      const revised = aboutCopy[source as keyof typeof aboutCopy];
       // Keep the original source fingerprints, allowing only Mary's named edits.
       const raw = supplied[source];
       const expected = doc.createElement("section");
@@ -80,10 +82,13 @@ test("full-length editorial and policy copy stays intact on its dedicated pages"
         const node = doc.createElement("td"); node.textContent = cell; expected.append(node);
       }
       assert.equal(createHash("sha256").update(originalSourceText(expected)).digest("hex"), fingerprints[source], `original source changed: ${source}`);
-      for (const node of expected.querySelectorAll("h2,h3,p,li")) node.textContent = brandCopy(node.textContent || "");
-      if (source === "purpose") heading.textContent = "Our Purpose";
-      if (source === "mission") expected.querySelectorAll("p")[1]?.remove();
-      assert.equal(text, originalSourceText(expected), `${route}: only approved copy edits are permitted in ${source}`);
+      if (revised) {
+        assert.equal(panel.querySelector("h1,h2")?.textContent, revised.title);
+        assert.deepEqual([...panel.querySelectorAll("p")].map(node => node.textContent), [...revised.paragraphs]);
+      } else {
+        for (const node of expected.querySelectorAll("h2,h3,p,li")) node.textContent = brandCopy(node.textContent || "");
+        assert.equal(text, originalSourceText(expected), `${route}: unexpected copy change in ${source}`);
+      }
       if (panel.matches("details")) assert.ok(panel.querySelector(":scope > summary h2"), "collapsible policy has an accessible section title");
       assert.equal(panel.querySelectorAll("details").length, 0, "source text is not buried in nested disclosures");
       for (const box of panel.querySelectorAll(".copy-panel")) {
@@ -91,11 +96,12 @@ test("full-length editorial and policy copy stays intact on its dedicated pages"
       }
       seen.add(source);
     }
+    if (route === "values") assert.ok([...doc.querySelectorAll("main p")].some(node => node.textContent === bridgeClosing));
     assert.ok(doc.querySelector("main .copy-panel"), `${route}: missing reading panels`);
     dom.window.close();
   }
-  // Marie requested shorter home summaries and removal of the repeated About introduction.
-  const summarised = ["home-intro", "home-stand", "home-conditions", "home-approach", "home-work", "home-who", "home-invitation", "home-footer", "about-intro", "different", "about-work", "goal-young", "who-join"];
+  // The homepage uses its own copy. The revised About pages omit the separate goal and founder message.
+  const summarised = ["home-intro", "home-stand", "home-conditions", "home-approach", "home-work", "home-who", "home-invitation", "home-footer", "about-intro", "different", "about-work", "goal-young", "who-join", "goal", "founder"];
   assert.deepEqual(Object.keys(fingerprints).filter(key => !seen.has(key)).sort(), summarised.sort());
 });
 

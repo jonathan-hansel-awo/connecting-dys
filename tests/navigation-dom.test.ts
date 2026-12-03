@@ -17,31 +17,27 @@ test("actual dropdown navigation restores Escape focus and dismisses outside", a
   const flush = async (action: () => void) => act(async () => { action(); await new Promise(resolve => setTimeout(resolve, 30)); });
   try {
     await act(async () => root.render(React.createElement(SiteNavigation)));
-    for (const nav of doc.querySelectorAll("nav")) {
-      const [about] = [...nav.querySelectorAll<HTMLDetailsElement>(".nav-group")];
-      assert.equal(nav.querySelector('a[href="/our-story"]')?.getAttribute("aria-current"), "page");
-      await flush(() => { about.open = true; });
-      assert.equal(about.open, true);
-      assert.ok(nav.querySelector(':scope > a[href="/get-involved"]'));
-      const link = about.querySelector<HTMLAnchorElement>('a[href="/founders-message"]')!;
-      link.focus();
-      await flush(() => link.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
-      assert.equal(about.open, false);
-      assert.equal(doc.activeElement, about.querySelector("summary"));
-      await flush(() => { about.open = true; });
-      await flush(() => doc.getElementById("outside")!.dispatchEvent(new dom.window.Event("pointerdown", { bubbles: true })));
-      assert.equal(about.open, false);
-      await flush(() => { about.open = true; });
-      await flush(() => doc.getElementById("outside")!.focus());
-      assert.equal(about.open, false);
-    }
-    const shell = doc.querySelector<HTMLDetailsElement>(".nav-shell")!;
-    const group = shell.querySelector<HTMLDetailsElement>(".nav-group")!;
-    await flush(() => { shell.open = true; group.open = true; });
-    const link = group.querySelector<HTMLAnchorElement>("a")!;
+    const nav = doc.querySelector("nav")!;
+    const about = nav.querySelector<HTMLDetailsElement>(".nav-group")!;
+    assert.equal(nav.querySelector('a[href="/our-story"]')?.getAttribute("aria-current"), "page");
+    assert.ok(nav.querySelector(':scope > a[href="/get-involved"]'));
+    const link = about.querySelector<HTMLAnchorElement>('a[href="/why-we-exist"]')!;
+    await flush(() => { about.open = true; });
+    assert.equal(about.open, true);
+    link.focus();
+    await flush(() => link.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    assert.equal(about.open, false);
+    assert.equal(doc.activeElement, about.querySelector("summary"));
+    await flush(() => { about.open = true; });
+    await flush(() => doc.getElementById("outside")!.dispatchEvent(new dom.window.Event("pointerdown", { bubbles: true })));
+    assert.equal(about.open, false);
+    await flush(() => { about.open = true; });
+    await flush(() => doc.getElementById("outside")!.focus());
+    assert.equal(about.open, false);
+    await flush(() => { about.open = true; });
     link.addEventListener("click", event => event.preventDefault());
     await flush(() => link.click());
-    assert.equal(doc.querySelectorAll(".site-navigation details[open]").length, 0, "following a route closes the whole mobile menu");
+    assert.equal(about.open, false, "following a route closes About");
     await act(async () => root.unmount());
     assert.doesNotThrow(() => doc.getElementById("outside")!.dispatchEvent(new dom.window.Event("pointerdown", { bubbles: true })));
   } finally {

@@ -16,7 +16,7 @@ import { MembershipPage } from "@/components/membership-page";
 import { DysConnections } from "@/components/dys-connections";
 import { SourcePanel, SourcePanels, ParagraphPanels } from "@/components/source-panel";
 
-const pages = [...Object.keys(organisationPages), ...Object.keys(policies), "policies", "paths-to-belonging", "membership", "support", "get-involved", "contact", "accessibility"];
+const pages = [...Object.keys(organisationPages), ...Object.keys(policies), "policies", "paths-to-belonging", "founders-message", "membership", "support", "get-involved", "contact", "accessibility"];
 const titles: Record<string, string> = {
   ...Object.fromEntries(Object.entries(organisationPages).map(([slug, page]) => [slug, page.label])),
   support: "Information & Support", "get-involved": "Get involved", contact: "Contact Connecting DYS", accessibility: "Accessibility Statement", membership: "Register Your Interest", "paths-to-belonging": "Paths to Belonging", policies: "Our Policies",
@@ -32,6 +32,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const difference = differences.find(d => d.slug === slug);
   if (!difference && !pages.includes(slug)) notFound();
+  if (slug === "founders-message") redirect("/our-story");
   if (slug === "membership") redirect("/get-involved#register-interest");
   if (slug === "contact") redirect("/get-involved#contact");
   if (slug === "policies" || Object.hasOwn(policies, slug)) return <PolicyPage slug={slug} />;

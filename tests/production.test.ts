@@ -13,7 +13,8 @@ const routes = [
   "",
   "about",
   "our-story",
-  "founders-message",
+  "why-we-exist",
+  "purpose-mission-vision",
   "paths-to-belonging",
   "what-we-do",
   "our-approach",
@@ -101,8 +102,8 @@ test("homepage follows the supplied order and guides visitors to the existing pa
   dom.window.close();
 });
 
-test("story and founder message stand alone; all four topic pages have local explanations", () => {
-  for (const [route, source] of [["our-story", "story"], ["founders-message", "founder"]]) {
+test("story and why we exist stand alone; all four topic pages have local explanations", () => {
+  for (const [route, source] of [["our-story", "story"], ["why-we-exist", "why"]]) {
     const dom = page(route);
     assert.deepEqual([...dom.window.document.querySelectorAll("main [data-source-id]")].map(s => s.getAttribute("data-source-id")), [source]);
     assert.ok(dom.window.document.querySelector("main .editorial-art img"));
@@ -118,37 +119,28 @@ test("story and founder message stand alone; all four topic pages have local exp
   }
 });
 
-test("desktop and mobile navigation expose the same grouped destinations without JavaScript", () => {
-  const dom = page(); const doc = dom.window.document;
-  const desktop = doc.querySelector('nav[aria-label="Main navigation"]')!;
-  const mobile = doc.querySelector('nav[aria-label="Mobile navigation"]')!;
-  for (const nav of [desktop, mobile]) {
-    assert.deepEqual([...nav.querySelectorAll("summary")].map(n => n.textContent), ["About"]);
-    assert.ok(nav.querySelector('a[href="/founders-message"]'));
-    assert.ok(nav.querySelector('a[href="/our-story"]'));
-    for (const slug of ["dyspraxia", "dyscalculia", "dysgraphia", "dyslexia"]) {
-      assert.ok(nav.querySelector(`:scope > a[href="/${slug}"]`), `${slug} has a direct menu link`);
-    }
-    assert.ok(nav.querySelector('.nav-group:first-of-type a[href="/policies"]'));
-    assert.ok(nav.querySelector(':scope > a[href="/get-involved"]'));
-    assert.deepEqual([...nav.children].map(el => el.tagName === "DETAILS" ? el.querySelector("summary")!.textContent : el.textContent), ["Home", "About", "Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia", "Get involved"]);
-    for (const path of ["/support", "/accessibility", "/paths-to-belonging", "/#paths-to-belonging"]) assert.equal(nav.querySelector(`a[href="${path}"]`), null);
-  }
-  assert.deepEqual([...desktop.querySelectorAll("a")].map(a => a.getAttribute("href")), [...mobile.querySelectorAll("a")].map(a => a.getAttribute("href")));
+test("the visible navigation follows the supplied order and About links to dedicated pages", () => {
+  const dom = page();
+  const nav = dom.window.document.querySelector('nav[aria-label="Main navigation"]')!;
+  assert.deepEqual([...nav.children].map(el => el.tagName === "DETAILS" ? el.querySelector("summary")!.textContent : el.textContent),
+    ["Home", "About", "Explore DYS", "Our Community", "Get Involved", "Contact Us"]);
+  assert.deepEqual([...nav.querySelectorAll(":scope > a")].map(a => a.getAttribute("href")),
+    ["/", "/#explore-dys", "/#our-community", "/get-involved", "/get-involved#contact"]);
+  assert.deepEqual([...nav.querySelectorAll("details a")].map(a => a.getAttribute("href")),
+    ["/our-story", "/why-we-exist", "/purpose-mission-vision", "/values", "/policies"]);
+  assert.equal(nav.querySelectorAll("details").length, 1);
+  assert.equal(nav.querySelector("details")!.hasAttribute("open"), false);
   dom.window.close();
 });
 
-test("mission and vision retain the latest supplied statements and are directly discoverable", () => {
-  const dom = page("about");
-  const content = dom.window.document.querySelector("#mission-and-vision")!;
-  assert.ok(content);
-  assert.ok(content.textContent?.includes("To reduce isolation among DYS individuals and families by building inclusive, community-led spaces rooted in lived experience, connection, and shared understanding."));
-  assert.ok(content.textContent?.includes("A society where DYS individuals and families are connected, confident, and supported by communities that understand them not in isolation, but together."));
-  assert.equal(content.querySelectorAll("details").length, 0, "the complete statements are visible without opening disclosures");
-  assert.equal(content.querySelectorAll(".source-section").length, 4);
-  assert.equal(content.querySelectorAll(".copy-panel").length, 6, "each approved mission, vision, goal and purpose paragraph has its own panel");
-  assert.equal(content.querySelector('[data-source-id="mission"]')!.querySelectorAll("p").length, 1);
-  assert.ok(!content.textContent?.includes("We deliver non-clinical, relational support"));
+test("purpose, mission and vision are in order on their own page", () => {
+  const dom = page("purpose-mission-vision");
+  const content = dom.window.document.querySelector("main")!;
+  assert.equal(content.querySelector("h1")!.textContent, "Our Purpose, Mission and Vision");
+  assert.deepEqual([...content.querySelectorAll(".source-section")].map(s => s.getAttribute("data-source-id")), ["purpose", "mission", "vision"]);
+  assert.equal(content.querySelectorAll(".copy-panel").length, 9);
+  assert.equal(content.querySelector('[data-source-id="mission"]')!.querySelectorAll("p").length, 2);
+  assert.ok(content.querySelector(".editorial-art img"));
   dom.window.close();
 });
 
@@ -500,11 +492,14 @@ test("dark mode restores before paint, validates old storage and preserves the l
 });
 
 
-test("About Us contains only the five requested content sections", () => {
+test("About Us introduces Connecting DYS and links to the separate pages", () => {
   const dom = page("about");
   const main = dom.window.document.querySelector("main")!;
-  assert.deepEqual([...main.querySelectorAll("[data-source-id]")].map(section => section.getAttribute("data-source-id")), ["why", "mission", "vision", "goal", "purpose"]);
   assert.equal(main.querySelector("h1")!.textContent, "About Us");
+  assert.equal(main.querySelectorAll("p").length, 1);
+  assert.equal(main.querySelectorAll("[data-source-id]").length, 0);
+  assert.deepEqual([...main.querySelectorAll("nav a")].map(link => link.getAttribute("href")),
+    ["/our-story", "/why-we-exist", "/purpose-mission-vision", "/values", "/policies"]);
   dom.window.close();
 });
 
@@ -552,10 +547,11 @@ test("editorial hierarchy, photo variety and native policy disclosures are prese
 });
 
 test("corner illustrations stay decorative, complete and matched to their subject", () => {
-  const about = page("about");
-  const doc = about.window.document;
-  const expected = { why: "connection", mission: "path", vision: "bridge", goal: "growth" };
+  const why = page("why-we-exist");
+  const purpose = page("purpose-mission-vision");
+  const expected = { why: "connection", mission: "path", vision: "bridge" };
   for (const [source, motif] of Object.entries(expected)) {
+    const doc = (source === "why" ? why : purpose).window.document;
     const doodle = doc.querySelector(`[data-source-id="${source}"] .edge-doodle`)!;
     assert.ok(doodle, source);
     assert.equal(doodle.getAttribute("data-edge-motif"), motif);
@@ -564,9 +560,10 @@ test("corner illustrations stay decorative, complete and matched to their subjec
     assert.equal(doodle.querySelector("svg")?.getAttribute("focusable"), "false");
     assert.equal(doodle.parentElement?.firstElementChild, doodle, "the dedicated decoration row precedes all prose");
   }
-  assert.ok(doc.querySelector(".edge-doodle svg [opacity]"), "duotone illustrations include their secondary colour layer");
-  about.window.close();
-  for (const route of ["about", "our-story", "founders-message", "our-approach", "what-we-do", "values", "support", "get-involved",   "accessibility", "dyspraxia", "dyscalculia", "dysgraphia", "dyslexia", "policies", "privacy", "safeguarding", "data-retention"]) {
+  assert.ok(why.window.document.querySelector(".edge-doodle svg [opacity]"), "duotone illustrations include their secondary colour layer");
+  why.window.close();
+  purpose.window.close();
+  for (const route of ["about", "our-story", "why-we-exist", "purpose-mission-vision", "our-approach", "what-we-do", "values", "support", "get-involved",   "accessibility", "dyspraxia", "dyscalculia", "dysgraphia", "dyslexia", "policies", "privacy", "safeguarding", "data-retention"]) {
     const dom = page(route);
     for (const panel of dom.window.document.querySelectorAll("main .copy-panel:not(.condition-sign-grid > li)")) {
       assert.equal(panel.querySelectorAll(":scope > .edge-doodle, :scope > summary > .edge-doodle").length, 1, `${route}: every content box has one corner illustration`);
@@ -584,7 +581,7 @@ test("corner illustrations stay decorative, complete and matched to their subjec
 
 
 test("the Lordicon experiment uses the five verified free doodles with credit and unique references", () => {
-  const dom = page("about");
+  const dom = page("why-we-exist");
   const doc = dom.window.document;
   const lordicons = [...doc.querySelectorAll('svg[data-icon-provider="lordicon"]')];
   assert.ok(lordicons.length > 0);
