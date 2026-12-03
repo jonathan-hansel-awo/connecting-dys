@@ -93,6 +93,11 @@ test("homepage follows the supplied order and guides visitors to the existing pa
   assert.equal(doc.querySelectorAll(".hero-dys-embrace img, .recognition-photo, .home-approach .bridge-artwork").length, 3);
   assert.deepEqual([...doc.querySelectorAll("#explore-dys li a")].map(link => link.getAttribute("href")), ["/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia"]);
   assert.equal(doc.querySelectorAll("#explore-dys .condition-artwork img").length, 4);
+  const hearts = doc.querySelector<HTMLImageElement>("#explore-dys .dys-hearts img")!;
+  assert.equal(new URL(hearts.src).searchParams.get("url"), "/images/dys-connected-hearts-transparent.png");
+  assert.match(hearts.alt, /four hand-drawn interconnected hearts/i);
+  const beliefImages = [...doc.querySelectorAll<HTMLImageElement>(".home-approach .principle-art img")];
+  assert.deepEqual(beliefImages.map(image => new URL(image.src).searchParams.get("url")), Array(4).fill("/images/principles-atlas.png"));
   assert.equal(doc.querySelectorAll("main > [data-paths-section]").length, 1);
   assert.ok(doc.querySelector(".recognition-figure figcaption")?.textContent?.includes("Background edited for privacy"));
   assert.equal(doc.querySelectorAll("header .settings-trigger").length, 0);

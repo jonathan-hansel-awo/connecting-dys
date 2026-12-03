@@ -7,6 +7,7 @@ import { HeroDysEmbrace } from "@/components/hero-dys-embrace";
 import { HomeStoryMotion } from "@/components/home-story-motion";
 import { BridgeArtwork } from "@/components/bridge-artwork";
 import { ConditionArtwork } from "@/components/condition-artwork";
+import { DysHeartsArtwork } from "@/components/dys-connections";
 import { PathsToBelongingSection } from "@/features/paths-to-belonging/section";
 import { FinalePath } from "@/components/finale-path";
 import { brand, differences } from "@/content/site";
@@ -25,6 +26,13 @@ const approach = [
   ["Exploration", "Providing opportunities to try new things and discover different interests."],
   ["Individuality", "Recognising and respecting everyone's unique experiences, abilities and interests."],
   ["Community", "Creating a space that grows through the ideas and contributions of the people within it."],
+];
+
+const beliefs = [
+  { tone: "blue", title: "Community over isolation" },
+  { tone: "coral", title: "Lived experience over assumptions" },
+  { tone: "teal", title: "Inclusion over exclusion" },
+  { tone: "amber", title: "Strengths over stigma" },
 ];
 
 const activities = [
@@ -110,6 +118,7 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+        <DysHeartsArtwork />
       </section>
 
       <section className="home-approach wrap" aria-labelledby="approach-title">
@@ -127,6 +136,20 @@ export default function HomePage() {
           </div>
         </div>
         <Link href="/our-approach" className="text-link">Discover Our Approach</Link>
+        <section className="home-principles home-beliefs" aria-labelledby="stand-title">
+          <h3 id="stand-title">What we stand for</h3>
+          <ul className="principle-list">
+            {beliefs.map(({ tone, title }, index) => (
+              <li key={title} className={`principle-card copy-panel panel-${tone}`}>
+                <span className="principle-art" data-principle-art={index} aria-hidden="true">
+                  <Image src="/images/principles-atlas.png" alt="" width={1024} height={1024} sizes="360px" className="principle-atlas" />
+                </span>
+                <h4>{title}</h4>
+              </li>
+            ))}
+          </ul>
+          <Link href="/values" className="text-link">Our BRIDGE Values</Link>
+        </section>
       </section>
 
       <section className="home-building wrap" aria-labelledby="support-title">

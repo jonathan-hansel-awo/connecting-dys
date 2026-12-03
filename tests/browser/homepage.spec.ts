@@ -47,6 +47,7 @@ test("chapter screenshots, overflow, console and rendered accessibility", async 
     const scene = page.locator(selector);
     await scene.scrollIntoViewIfNeeded();
     for (const img of await scene.locator("img").all()) {
+      await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0)).toBe(true);
     }
     await settled(page);

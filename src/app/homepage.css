@@ -17,6 +17,14 @@
   margin-inline: auto;
 }
 
+.calm-home .home-explore-dys > .dys-hearts {
+  width: min(100%, 26rem);
+}
+
+.calm-home .home-beliefs {
+  margin-top: 2.5rem;
+}
+
 .calm-home .condition-preview {
   display: flex;
   flex-direction: column;
