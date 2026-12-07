@@ -4,7 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
-import { aboutLinks, differences } from "@/content/site";
+import { differences } from "@/content/site";
+
+const aboutMenuLinks = [
+  { href: "/our-story", label: "Our story" },
+  { href: "/about", label: "About us" },
+  { href: "/founders-message", label: "Founder’s message" },
+  { href: "/what-we-do", label: "What we do" },
+  { href: "/our-approach", label: "Our approach" },
+  { href: "/values", label: "Our BRIDGE values" },
+  { href: "/policies", label: "Our policies" },
+] as const;
 
 export function SiteNavigation() {
   const root = useRef<HTMLDivElement>(null);
@@ -24,31 +34,21 @@ export function SiteNavigation() {
     };
   }, []);
 
-  const groups = [
-    { label: "About", links: aboutLinks },
-    { label: "Explore DYS", links: differences.map(({ slug, name }) => ({ href: `/${slug}`, label: name })) },
-  ];
   const navigation = (variant: "desktop" | "mobile") => (
     <nav className={`site-navigation site-nav-${variant}`} aria-label="Main navigation">
       <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
-      {groups.map(({ label, links }) => (
-        <details
-          className="nav-group"
-          key={label}
-          name={`site-nav-${variant}-sections`}
-          data-current={(links.some(({ href }) => href === pathname) || (label === "About" && pathname === "/about")) || undefined}
-        >
-          <summary>{label}<ChevronDown size={16} aria-hidden="true" /></summary>
-          <div className="nav-dropdown">
-            {links.map(({ href, label }) => (
-              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
-            ))}
-          </div>
-        </details>
+      <details className="nav-group" data-current={aboutMenuLinks.some(({ href }) => href === pathname) || undefined}>
+        <summary>About<ChevronDown size={16} aria-hidden="true" /></summary>
+        <div className="nav-dropdown">
+          {aboutMenuLinks.map(({ href, label }) => (
+            <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
+          ))}
+        </div>
+      </details>
+      {differences.map(({ slug, name }) => (
+        <Link key={slug} href={`/${slug}`} aria-current={pathname === `/${slug}` ? "page" : undefined}>{name}</Link>
       ))}
-      <Link href="/#our-community">Our Community</Link>
-      <Link href="/get-involved" aria-current={pathname === "/get-involved" ? "page" : undefined}>Get Involved</Link>
-      <Link href="/get-involved#contact">Contact Us</Link>
+      <Link href="/get-involved" aria-current={pathname === "/get-involved" ? "page" : undefined}>Get involved</Link>
     </nav>
   );
 

@@ -124,7 +124,7 @@ test("story and why we exist stand alone; all four topic pages have local explan
   }
 });
 
-test("the desktop and mobile menus share the supplied order and dedicated About pages", () => {
+test("the desktop and mobile menus use the original link order", () => {
   const dom = page();
   const { document } = dom.window;
   const menu = document.querySelector(".mobile-site-menu")!;
@@ -134,13 +134,12 @@ test("the desktop and mobile menus share the supplied order and dedicated About 
   assert.equal(navs.length, 2);
   for (const nav of navs) {
     assert.deepEqual([...nav.children].map(el => el.tagName === "DETAILS" ? el.querySelector("summary")!.textContent : el.textContent),
-      ["Home", "About", "Explore DYS", "Our Community", "Get Involved", "Contact Us"]);
+      ["Home", "About", "Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia", "Get involved"]);
     assert.deepEqual([...nav.querySelectorAll(":scope > a")].map(a => a.getAttribute("href")),
-      ["/", "/#our-community", "/get-involved", "/get-involved#contact"]);
+      ["/", "/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia", "/get-involved"]);
     const groups = [...nav.querySelectorAll(":scope > details")];
     assert.deepEqual(groups.map(group => [...group.querySelectorAll("a")].map(a => a.getAttribute("href"))), [
-      ["/our-story", "/why-we-exist", "/purpose-mission-vision", "/values", "/policies"],
-      ["/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia"],
+      ["/our-story", "/about", "/founders-message", "/what-we-do", "/our-approach", "/values", "/policies"],
     ]);
     assert.ok(groups.every(group => !group.hasAttribute("open")));
   }
@@ -214,6 +213,12 @@ test("all internal route links and fragments resolve in production HTML", () => 
       const destination = decodeURIComponent(url.pathname)
         .replace(/^\//, "")
         .replace(/\/$/, "");
+      if (destination === "founders-message" && !url.hash) {
+        const { status, headers } = JSON.parse(fs.readFileSync(path.join(built, "founders-message.meta"), "utf8"));
+        assert.equal(status, 307);
+        assert.equal(headers.location, "/our-story");
+        continue;
+      }
       assert.ok(
         routes.includes(destination),
         `${route}: unknown route ${url.pathname}`,
