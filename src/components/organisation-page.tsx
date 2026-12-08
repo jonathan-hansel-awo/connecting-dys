@@ -14,7 +14,17 @@ export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
   const page = organisationPages[slug];
   const illustrations = {
     "our-story": <CommunityPhoto />,
-    "what-we-do": <CommunityPhoto scene="reading" />,
+    "what-we-do": (
+      <figure className="community-photo what-we-do-photo">
+        <Image
+          src="/images/what-we-do-together.webp"
+          alt="Two young people walking side by side, with one arm around the other’s shoulders."
+          width={1152}
+          height={1536}
+          sizes="(max-width: 520px) 145vw, 710px"
+        />
+      </figure>
+    ),
     values: <BridgeArtwork />,
   };
 
@@ -60,7 +70,16 @@ export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
           <ParagraphPanels tone="cream"><p>{bridgeClosing}</p></ParagraphPanels>
         </>
       )}
-      {slug === "what-we-do" && <SourcePanels sources={["work-1", "work-2", "work-3", "work-4", "work-5", "work-6", "how-we-bring-it-together"]} />}
+      {slug === "what-we-do" && (
+        <>
+          <SourcePanels className="work-activity-grid" sources={["work-1", "work-2", "work-3", "work-4"]} />
+          <div className="copy-panels">
+            <SourcePanel source="work-5" tone="coral" />
+            <SourcePanel source="work-6" />
+            <SourcePanel source="how-we-bring-it-together" tone="amber" />
+          </div>
+        </>
+      )}
       {slug === "our-approach" && <SourcePanels sources={["approach-1", "approach-2", "approach-3", "approach-4", "approach-5", "commitment"]} />}
       {(slug === "what-we-do" || slug === "our-approach") && (
         <nav className="article-links copy-panel panel-cream has-edge-doodle" aria-label="Keep exploring">

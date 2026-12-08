@@ -108,6 +108,6 @@ export function SourcePanel({ source, level = 2, tone = "blue", id, children, ar
   </Container>;
 }
 
-export function SourcePanels({ sources, collapsible = false }: { sources: string[]; collapsible?: boolean }) {
-  return <div className="copy-panels">{sources.map((source, i) => <SourcePanel key={source} source={source} tone={panelTones[i % panelTones.length]} collapsible={collapsible} initiallyOpen={false} />)}</div>;
+export function SourcePanels({ sources, collapsible = false, className }: { sources: string[]; collapsible?: boolean; className?: string }) {
+  return <div className={className ? `copy-panels ${className}` : "copy-panels"}>{sources.map((source, i) => <SourcePanel key={source} source={source} tone={panelTones[i % panelTones.length]} collapsible={collapsible} initiallyOpen={false} />)}</div>;
 }
