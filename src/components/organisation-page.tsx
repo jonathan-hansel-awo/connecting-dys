@@ -10,6 +10,9 @@ import { aboutOverview, bridgeClosing } from "@/content/about-copy";
 import { organisationPages, type OrganisationSlug } from "@/content/organisation";
 import { aboutLinks, brand } from "@/content/site";
 
+const valueSources = ["value-B", "value-R", "value-I", "value-D", "value-G", "value-E"];
+const openingPair = [[0, 2]] as const;
+
 export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
   const page = organisationPages[slug];
   const illustrations = {
@@ -37,6 +40,7 @@ export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
           unboxedTitle
           artwork={illustrations[slug as keyof typeof illustrations] ?? <CommunityImage />}
           interlude={slug === "our-story" ? { after: 8, content: <CommunityImage variant="involvement" /> } : undefined}
+          readingGrids={slug === "our-story" ? [[1, 4], [6, 2], [11, 2]] : slug === "why-we-exist" ? [[1, 4]] : undefined}
         />
       ) : (
         <header className="editorial-heading">
@@ -63,16 +67,24 @@ export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
           {aboutLinks.map(({ href, label }) => <Link href={href} key={href}>{label}</Link>)}
         </nav>
       )}
-      {slug === "purpose-mission-vision" && <SourcePanels sources={["purpose", "mission", "vision"]} />}
+      {slug === "purpose-mission-vision" && (
+        <SourcePanels
+          sources={["purpose", "mission", "vision"]}
+          readingGridsBySource={{ purpose: [[0, 4]], mission: openingPair, vision: [[0, 3]] }}
+        />
+      )}
       {slug === "values" && (
         <>
-          <SourcePanels sources={["value-B", "value-R", "value-I", "value-D", "value-G", "value-E"]} />
+          <SourcePanels
+            sources={valueSources}
+            readingGridsBySource={Object.fromEntries(valueSources.map(source => [source, openingPair]))}
+          />
           <ParagraphPanels tone="cream"><p>{bridgeClosing}</p></ParagraphPanels>
         </>
       )}
       {slug === "what-we-do" && (
         <>
-          <SourcePanels className="work-activity-grid" sources={["work-1", "work-2", "work-3", "work-4"]} />
+          <SourcePanels className="work-activity-grid reading-panel-grid" sources={["work-1", "work-2", "work-3", "work-4"]} />
           <div className="copy-panels">
             <SourcePanel source="work-5" tone="coral" />
             <SourcePanel source="work-6" />
@@ -80,7 +92,19 @@ export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
           </div>
         </>
       )}
-      {slug === "our-approach" && <SourcePanels sources={["approach-1", "approach-2", "approach-3", "approach-4", "approach-5", "commitment"]} />}
+      {slug === "our-approach" && (
+        <SourcePanels
+          sources={["approach-1", "approach-2", "approach-3", "approach-4", "approach-5", "commitment"]}
+          readingGridsBySource={{
+            "approach-1": openingPair,
+            "approach-2": openingPair,
+            "approach-3": openingPair,
+            "approach-4": openingPair,
+            "approach-5": [[0, 3]],
+            commitment: [[2, 2]],
+          }}
+        />
+      )}
       {(slug === "what-we-do" || slug === "our-approach") && (
         <nav className="article-links copy-panel panel-cream has-edge-doodle" aria-label="Keep exploring">
           <EdgeDoodle motif="path" />

@@ -133,6 +133,20 @@ html[data-texture="off"] .copy-panel { box-shadow: none; }
 .source-section { display: grid; gap: 1.1rem; min-width: 0; max-width: 100%; margin-block: 1.5rem; }
 .source-section > .copy-panel { margin: 0; }
 .copy-panels > .source-section { margin: 0; }
+.reading-panel-grid { display: grid; gap: 1.5rem; min-width: 0; }
+.source-section > .reading-panel-grid { gap: inherit; }
+.source-section.reading-panel-grid { gap: 1.1rem; }
+.reading-panel-grid > .copy-panel { margin: 0; }
+@media screen and (min-width: 1024px) {
+  html:not([data-spacious="true"]) .reading-panel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 1.5rem;
+  }
+  html:not([data-spacious="true"]) .reading-panel-grid .source-beat { display: grid; }
+  html:not([data-spacious="true"]) .reading-panel-grid .copy-panel { min-block-size: 14rem; }
+  html:not([data-spacious="true"]) .reading-panel-grid .copy-panel h2 { font-size: 1.45rem; }
+}
 .organisation-nav + .source-section { margin-top: 1.5rem; }
 .connection-layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 .connection-chapters { display: grid; gap: 1.1rem; }

@@ -7,6 +7,7 @@ import { brandCopy } from "@/lib/brand-copy";
 
 export type SourceBlock = { type: string; text?: string; items?: string[] };
 export type SourceSection = { title: string; blocks: SourceBlock[]; table?: string[][] };
+type ReadingGrid = readonly [start: number, count: 2 | 3 | 4];
 export const sourceCopy: Record<string, SourceSection> = Object.fromEntries([
   ...Object.entries(supplied).map(([key, section]) => [key, {
     ...section,
@@ -76,8 +77,23 @@ const emphasisBySource: Record<string, Record<number, string>> = {
   "approach-community": { 0: "statement" },
 };
 
-export function SourcePanel({ source, level = 2, tone = "blue", id, children, artwork, collapsible = false, initiallyOpen = false, interlude, unboxedTitle = false }: {
+// Group selected consecutive panels in document order, using zero-based indices.
+function groupReadingPanels(panels: ReactNode[], grids: readonly ReadingGrid[]) {
+  const grouped: ReactNode[] = [];
+  let next = 0;
+  for (const [start, count] of grids) {
+    const end = start + count;
+    if (start < next || end > panels.length) continue;
+    grouped.push(...panels.slice(next, start));
+    grouped.push(<div className="reading-panel-grid" key={`grid-${start}`}>{panels.slice(start, end)}</div>);
+    next = end;
+  }
+  return [...grouped, ...panels.slice(next)];
+}
+
+export function SourcePanel({ source, level = 2, tone = "blue", id, children, artwork, collapsible = false, initiallyOpen = false, interlude, unboxedTitle = false, readingGrids = [] }: {
   source: string; level?: 1 | 2 | 3; tone?: string; id?: string; children?: ReactNode; artwork?: ReactNode; collapsible?: boolean; initiallyOpen?: boolean; interlude?: { after: number; content: ReactNode }; unboxedTitle?: boolean;
+  readingGrids?: readonly ReadingGrid[];
 }) {
   const section = sourceCopy[source];
   const headingId = id || `source-${source}`;
@@ -85,7 +101,7 @@ export function SourcePanel({ source, level = 2, tone = "blue", id, children, ar
   return <Container className={`source-section ${collapsible ? "policy-disclosure" : "editorial-source"}`} data-source-id={source} aria-labelledby={headingId} open={collapsible && initiallyOpen ? true : undefined}>
     {unboxedTitle && !collapsible && <header className="editorial-heading"><div>{createElement(`h${level}`, { id: headingId }, section.title)}</div>{artwork && <div className="editorial-art">{artwork}</div>}</header>}
     {collapsible && <summary><EdgeDoodle motif={motifForContent(section.title)} />{createElement(`h${level}`, { id: headingId }, section.title)}<span className="disclosure-indicator" aria-hidden="true" /></summary>}
-    {paragraphGroups(section.blocks).map((group, i) => {
+    {groupReadingPanels(paragraphGroups(section.blocks).map((group, i) => {
       const paragraph = group.length === 1 && group[0].type === "paragraph" ? group[0].text?.trim() : undefined;
       const standalone = i > 0 && paragraph && paragraph.length <= 160 && paragraph.split(/\s+/).length <= 20 && !paragraph.endsWith(":");
       const fallback = standalone && paragraph ? (paragraph.endsWith("?") ? "question" : /^[“"‘]/.test(paragraph) ? "quote" : "statement") : undefined;
@@ -98,7 +114,7 @@ export function SourcePanel({ source, level = 2, tone = "blue", id, children, ar
       </div>;
       const content = i === 0 && artwork && !unboxedTitle ? <div className="illustrated-source-header">{panel}<div className="editorial-art">{artwork}</div></div> : panel;
       return <div className="source-beat" key={i}>{content}{interlude?.after === i && <div className="editorial-interlude">{interlude.content}</div>}</div>;
-    })}
+    }), collapsible ? [] : readingGrids)}
     {section.table && <div className={`copy-panel panel-${tone} has-edge-doodle`}><EdgeDoodle motif="document" /><div className="retention-scroll" role="region" aria-label={section.title} tabIndex={0}>
       <table className="retention-table"><thead><tr>{section.table[0].map(cell => <th scope="col" key={cell}>{cell}</th>)}</tr></thead>
         <tbody>{section.table.slice(1).map(row => <tr key={row[0]}><th scope="row">{row[0]}</th>{row.slice(1).map((cell, i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
@@ -108,6 +124,13 @@ export function SourcePanel({ source, level = 2, tone = "blue", id, children, ar
   </Container>;
 }
 
-export function SourcePanels({ sources, collapsible = false, className }: { sources: string[]; collapsible?: boolean; className?: string }) {
-  return <div className={className ? `copy-panels ${className}` : "copy-panels"}>{sources.map((source, i) => <SourcePanel key={source} source={source} tone={panelTones[i % panelTones.length]} collapsible={collapsible} initiallyOpen={false} />)}</div>;
+export function SourcePanels({ sources, collapsible = false, className, readingGridsBySource }: {
+  sources: readonly string[];
+  collapsible?: boolean;
+  className?: string;
+  readingGridsBySource?: Readonly<Record<string, readonly ReadingGrid[]>>;
+}) {
+  return <div className={className ? `copy-panels ${className}` : "copy-panels"}>
+    {sources.map((source, i) => <SourcePanel key={source} source={source} tone={panelTones[i % panelTones.length]} collapsible={collapsible} readingGrids={readingGridsBySource?.[source]} />)}
+  </div>;
 }

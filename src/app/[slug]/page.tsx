@@ -42,10 +42,23 @@ export default async function ReadingPage({ params }: { params: Promise<{ slug: 
   if (Object.hasOwn(organisationPages, slug)) return <OrganisationPage slug={slug as OrganisationSlug} />;
   return <main id="main-content" tabIndex={-1} className="reading-page wrap">
     <header className="editorial-heading"><div><h1>{titles[slug]}</h1></div>{slug === "support" ? <CommunityImage /> : slug === "accessibility" ? <BridgeArtwork /> : null}</header>
-    {slug === "support" && <><SourcePanels sources={["support-peer", "support-family", "support-workshops", "support-forums"]} /><DysConnections /></>}
+    {slug === "support" && (
+      <>
+        <SourcePanels
+          sources={["support-peer", "support-family", "support-workshops", "support-forums"]}
+          readingGridsBySource={{
+            "support-peer": [[1, 4]],
+            "support-family": [[1, 4], [6, 4], [14, 4], [19, 3]],
+            "support-workshops": [[1, 2]],
+            "support-forums": [[1, 2]],
+          }}
+        />
+        <DysConnections />
+      </>
+    )}
     {slug === "accessibility" && <>
-      <SourcePanel source="accessibility" tone="amber" />
-      <section className="source-section" aria-labelledby="reading-options"><ParagraphPanels tone="teal"><h2 id="reading-options">Choose how you read</h2><p>Open Reading settings just below the navigation to choose Open Sans, Arial, Verdana, Atkinson Hyperlegible or OpenDyslexic. You can change text size, line spacing, letter spacing, background colour and texture, or choose dark mode.</p><p>Use Reduce decorative motion to turn off decorative scroll animation. Your device’s reduced-motion setting is always respected. Font preferences are personal; specialist fonts are options.</p><p>Reading preferences are saved in your browser’s local storage when you change them. Read our <Link href="/cookies">cookie information</Link>. To report a barrier, email <a href={`mailto:${brand.email}?subject=Accessibility%20Support`}>{brand.email}</a>.</p></ParagraphPanels></section>
+      <SourcePanel source="accessibility" tone="amber" readingGrids={[[1, 2]]} />
+      <section className="source-section reading-panel-grid" aria-labelledby="reading-options"><ParagraphPanels tone="teal"><h2 id="reading-options">Choose how you read</h2><p>Open Reading settings just below the navigation to choose Open Sans, Arial, Verdana, Atkinson Hyperlegible or OpenDyslexic. You can change text size, line spacing, letter spacing, background colour and texture, or choose dark mode.</p><p>Use Reduce decorative motion to turn off decorative scroll animation. Your device’s reduced-motion setting is always respected. Font preferences are personal; specialist fonts are options.</p><p>Reading preferences are saved in your browser’s local storage when you change them. Read our <Link href="/cookies">cookie information</Link>. To report a barrier, email <a href={`mailto:${brand.email}?subject=Accessibility%20Support`}>{brand.email}</a>.</p></ParagraphPanels></section>
     </>}
     <nav className="article-links copy-panel panel-cream has-edge-doodle" aria-label="Keep exploring"><EdgeDoodle motif="path" /><Link href="/support">Information &amp; Support</Link><Link href="/get-involved#register-interest">Register Your Interest</Link><Link href="/get-involved#contact">Contact Connecting DYS</Link></nav>
   <BackgroundDoodles /></main>;

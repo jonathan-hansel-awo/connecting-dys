@@ -1,8 +1,63 @@
 import { test, expect } from "@playwright/test";
 
+const readingGridRoutes = [
+  "/our-story", "/why-we-exist", "/purpose-mission-vision", "/values", "/what-we-do",
+  "/our-approach", "/support", "/accessibility", "/get-involved",
+  "/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia",
+];
+
+test("reading grids keep short rows and reflow in reading order", async ({ page }, info) => {
+  const desktop = info.project.name === "desktop";
+  for (const route of readingGridRoutes) {
+    await page.goto(route);
+    const grids = page.locator("main .reading-panel-grid");
+    await expect(grids.first(), route).toBeVisible();
+    const layouts = await grids.evaluateAll(elements => elements.map(grid => ({
+      cards: Array.from(grid.querySelectorAll(".copy-panel"), card => {
+        const { x, y, width, height } = card.getBoundingClientRect();
+        return { x, y, width, height };
+      }),
+      columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+    })));
+
+    for (const { cards, columns } of layouts) {
+      expect(cards.length, route).toBeGreaterThanOrEqual(2);
+      expect(cards.length, route).toBeLessThanOrEqual(4);
+      expect(columns, route).toBe(desktop ? 2 : 1);
+      if (desktop) {
+        expect(cards[1].x, route).toBeGreaterThan(cards[0].x);
+        expect(cards[1].y, route).toBe(cards[0].y);
+        for (const card of cards) {
+          expect(card.width, route).toBeCloseTo(cards[0].width);
+          expect(card.height, route).toBeCloseTo(cards[0].height);
+        }
+        if (cards.length > 2) {
+          expect(cards[2].y, route).toBeGreaterThan(cards[0].y);
+          expect(cards[2].x, route).toBe(cards[0].x);
+        }
+      } else {
+        for (let i = 1; i < cards.length; i++) {
+          expect(cards[i].x, route).toBe(cards[0].x);
+          expect(cards[i].y, route).toBeGreaterThan(cards[i - 1].y);
+        }
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), route).toBeLessThanOrEqual(1);
+  }
+
+  if (desktop) {
+    await page.getByRole("button", { name: "Reading settings", exact: true }).click();
+    await page.getByRole("combobox", { name: "Font family", exact: true }).selectOption("OpenDyslexic");
+    await page.keyboard.press("Escape");
+    const columns = await page.locator(".reading-panel-grid").first().evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(" ").length);
+    expect(columns).toBe(1);
+  }
+});
+
 test("interest forms open independently with keyboard and retain entered answers", async ({ page }, info) => {
   await page.goto("/get-involved");
   const young = page.locator("#young-people"), adult = page.locator("#young-adults");
+  await expect(page.locator(".membership-options .reading-panel-grid")).toHaveCount(0);
   for (const disclosure of [young, adult]) {
     await expect(disclosure).not.toHaveAttribute("open");
     await expect(disclosure.locator("form")).toBeHidden();
