@@ -6,19 +6,10 @@ import { HeroMarginCurves } from "@/components/hero-margin-curves";
 import { HeroDysEmbrace } from "@/components/hero-dys-embrace";
 import { HomeStoryMotion } from "@/components/home-story-motion";
 import { BridgeArtwork } from "@/components/bridge-artwork";
-import { ConditionArtwork } from "@/components/condition-artwork";
-import { DysHeartsArtwork } from "@/components/dys-connections";
 import { PathsToBelongingSection } from "@/features/paths-to-belonging/section";
 import { FinalePath } from "@/components/finale-path";
-import { brand, differences } from "@/content/site";
+import { brand } from "@/content/site";
 import "./homepage.css";
-
-const conditionSummaries = {
-  dyspraxia: "Learn about a condition that can affect coordination, movement, planning and organisation.",
-  dyscalculia: "Discover more about a specific learning difficulty involving understanding numbers and mathematical concepts.",
-  dysgraphia: "Understand more about difficulties that can affect handwriting and written expression.",
-  dyslexia: "Explore a learning difference commonly associated with reading, spelling and written language.",
-};
 
 const approach = [
   ["Belonging", "Creating a welcoming environment where young people can be themselves."],
@@ -100,25 +91,6 @@ export default function HomePage() {
             <a href="#our-community" className="text-link">Discover Our Community</a>
           </div>
         </div>
-      </section>
-
-      <section id="explore-dys" className="home-explore-dys wrap" aria-labelledby="explore-dys-title">
-        <div className="section-backdrop" aria-hidden="true" />
-        <h2 id="explore-dys-title">Explore the Four DYS Conditions</h2>
-        <p className="section-intro"><strong>Different experiences. One community.</strong></p>
-        <p className="section-intro">DYS is an umbrella term we use to refer to four specific learning differences and neurodevelopmental conditions. Each has its own characteristics, and everyone&apos;s experience is different.</p>
-        <p className="section-intro">We aim to make information about these conditions easier to understand and more accessible.</p>
-        <ul className="principle-list">
-          {differences.map(({ slug, name, theme }, index) => (
-            <li key={slug} className={`condition-preview copy-panel panel-${theme}`}>
-              <ConditionArtwork index={index} />
-              <h3>{name}</h3>
-              <p>{conditionSummaries[slug]}</p>
-              <Link href={`/${slug}`} className="text-link">Explore {name}</Link>
-            </li>
-          ))}
-        </ul>
-        <DysHeartsArtwork />
       </section>
 
       <section className="home-approach wrap" aria-labelledby="approach-title">

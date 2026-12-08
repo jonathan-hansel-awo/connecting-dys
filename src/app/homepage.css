@@ -3,43 +3,16 @@
   height: clamp(15rem, 35vw, 27rem);
 }
 
-.calm-home .home-community-panel,
-.calm-home .home-explore-dys {
+.calm-home .home-community-panel {
   padding-block: clamp(3rem, 6vw, 5rem);
 }
 
-.calm-home .home-community-panel > header,
-.calm-home .home-explore-dys > :is(h2, p) {
+.calm-home .home-community-panel > header {
   text-align: center;
-}
-
-.calm-home .home-explore-dys > p {
-  margin-inline: auto;
-}
-
-.calm-home .home-explore-dys > .dys-hearts {
-  width: min(100%, 26rem);
 }
 
 .calm-home .home-beliefs {
   margin-top: 2.5rem;
-}
-
-.calm-home .condition-preview {
-  display: flex;
-  flex-direction: column;
-  gap: .75rem;
-  margin: 0;
-  padding: clamp(1rem, 2vw, 1.5rem);
-}
-
-.calm-home .condition-preview :is(h3, p) {
-  margin: 0;
-}
-
-.calm-home .condition-preview > a {
-  align-self: flex-start;
-  margin-top: auto;
 }
 
 .calm-home .community-model {

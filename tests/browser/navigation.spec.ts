@@ -45,18 +45,17 @@ test("desktop shows the links and smaller screens open them with Menu", async ({
   await expect(page.locator(".navigation-controls details[open]")).toHaveCount(0);
 });
 
-test("original About links open their corresponding pages", async ({ page }, info) => {
+test("visible About links open their corresponding pages", async ({ page }, info) => {
   await page.goto("/");
   const entries = [
     ["Our story", "/our-story", "Our Story"],
     ["About us", "/about", "About Us"],
-    ["Founder’s message", "/founders-message", "Our Story", "/our-story"],
     ["What we do", "/what-we-do", "What We Do"],
     ["Our approach", "/our-approach", "Our Approach"],
     ["Our BRIDGE values", "/values", "Our BRIDGE Values"],
     ["Our policies", "/policies", "Our Policies"],
   ];
-  for (const [index, [label, path, heading, destination = path]] of entries.entries()) {
+  for (const [index, [label, path, heading]] of entries.entries()) {
     const nav = await openNavigation(page);
     const about = nav.locator(":scope > details").filter({ hasText: /^About/ });
     await about.locator("summary").click();
@@ -65,10 +64,10 @@ test("original About links open their corresponding pages", async ({ page }, inf
     const link = about.getByRole("link", { name: label, exact: true });
     await expect(link).toHaveAttribute("href", path);
     await link.click();
-    await expect(page).toHaveURL(destination);
+    await expect(page).toHaveURL(path);
     await expect(page.locator("main:visible h1")).toHaveText(heading);
     await expect(page.locator(".navigation-controls details[open]")).toHaveCount(0);
-    await expect(page.locator(`.site-navigation a[href="${destination}"][aria-current="page"]`)).toHaveCount(2);
+    await expect(page.locator(`.site-navigation a[href="${path}"][aria-current="page"]`)).toHaveCount(2);
   }
 });
 

@@ -1,17 +1,21 @@
 import { test, expect } from "@playwright/test";
 
-test("illustrated condition cards link to the existing pages and fit the reading layout", async ({ page }, info) => {
+test("condition links stay in the footer and the support artwork remains available", async ({ page }, info) => {
   await page.goto("/");
-  const cards = page.locator("#explore-dys li");
-  await expect(cards).toHaveCount(4);
-  await expect(cards.locator("h3")).toHaveText(["Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia"]);
-  await expect(cards.locator(".condition-artwork img")).toHaveCount(4);
-  const destinations = await cards.locator("a").evaluateAll(links => links.map(link => link.getAttribute("href")));
-  expect(destinations).toEqual(["/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia"]);
-  await page.locator("#explore-dys").scrollIntoViewIfNeeded();
-  await expect.poll(() => cards.locator("img").evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  await expect(page.locator("#explore-dys, main .condition-artwork")).toHaveCount(0);
+  const conditionNames = ["Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia"];
+  const footerLinks = page.getByRole("navigation", { name: "Learning differences", exact: true }).getByRole("link");
+  await expect(footerLinks).toHaveText(conditionNames);
+  const destinations = conditionNames.map(name => `/${name.toLowerCase()}`);
+  expect(await footerLinks.evaluateAll(links => links.map(link => link.getAttribute("href")))).toEqual(destinations);
+  await page.goto("/support");
+  const support = page.locator(".dys-connections-support");
+  await expect(support.getByRole("navigation").getByRole("link")).toHaveText(conditionNames);
+  const artwork = support.getByRole("img", { name: /four hand-drawn interconnected hearts/i });
+  await artwork.scrollIntoViewIfNeeded();
+  await expect.poll(() => artwork.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-  await page.locator("#explore-dys").screenshot({ path: info.outputPath("illustrated-conditions.png") });
+  await support.screenshot({ path: info.outputPath("support-condition-artwork.png") });
   await page.getByRole("button", { name: "Reading settings", exact: true }).click();
   await expect(page.getByRole("checkbox", { name: "Reduce decorative motion", exact: true })).toBeChecked();
   await page.keyboard.press("Escape");

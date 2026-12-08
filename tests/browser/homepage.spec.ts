@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const scenes = [".hero", "#recognition", "#explore-dys", ".home-approach", ".home-building", ...["community-model-title", "families-title", "our-community-title"].map(id => `section[aria-labelledby="${id}"]`), ".invitation", ".site-footer"];
+const scenes = [".hero", "#recognition", ".home-approach", ".home-building", ...["community-model-title", "families-title", "our-community-title"].map(id => `section[aria-labelledby="${id}"]`), ".invitation", ".site-footer"];
 const fonts = ["Open Sans", "Arial", "Verdana", "Atkinson Hyperlegible", "OpenDyslexic"];
 const backgrounds = ["Cream", "White", "Soft blue", "Soft peach"];
 const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];

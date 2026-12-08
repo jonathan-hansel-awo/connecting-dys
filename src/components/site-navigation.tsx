@@ -9,7 +9,6 @@ import { differences } from "@/content/site";
 const aboutMenuLinks = [
   { href: "/our-story", label: "Our story" },
   { href: "/about", label: "About us" },
-  { href: "/founders-message", label: "Founder’s message" },
   { href: "/what-we-do", label: "What we do" },
   { href: "/our-approach", label: "Our approach" },
   { href: "/values", label: "Our BRIDGE values" },

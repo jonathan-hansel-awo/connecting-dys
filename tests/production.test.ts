@@ -85,17 +85,15 @@ test("inline journey exposes its first board before hydration and keeps the foot
 test("homepage follows the supplied order and guides visitors to the existing pages", () => {
   const dom = page(); const doc = dom.window.document;
   assert.deepEqual([...doc.querySelectorAll("main > section")].map(s => s.getAttribute("aria-labelledby")),
-    ["hero-title", "paths-title", "recognition-title", "explore-dys-title", "approach-title", "support-title", "community-model-title", "families-title", "our-community-title", "invitation-title", "final-message-title"]);
+    ["hero-title", "paths-title", "recognition-title", "approach-title", "support-title", "community-model-title", "families-title", "our-community-title", "invitation-title", "final-message-title"]);
   assert.equal(doc.querySelectorAll("main .difference-row, main [data-source-id], main .about-home").length, 0);
   assert.equal(doc.querySelectorAll(".hero-copy .copy-panel").length, 0, "the welcome is an open banner");
   assert.deepEqual([...doc.querySelectorAll(".hero .hero-actions a")].map(link => link.getAttribute("href")), ["#our-community", "/get-involved#register-interest"]);
   assert.deepEqual([...doc.querySelectorAll(".invitation .hero-actions a")].map(link => link.getAttribute("href")), ["/get-involved#register-interest", "/get-involved"]);
   assert.equal(doc.querySelectorAll(".hero-dys-embrace img, .recognition-photo, .home-approach .bridge-artwork").length, 3);
-  assert.deepEqual([...doc.querySelectorAll("#explore-dys li a")].map(link => link.getAttribute("href")), ["/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia"]);
-  assert.equal(doc.querySelectorAll("#explore-dys .condition-artwork img").length, 4);
-  const hearts = doc.querySelector<HTMLImageElement>("#explore-dys .dys-hearts img")!;
-  assert.equal(new URL(hearts.src).searchParams.get("url"), "/images/dys-connected-hearts-transparent.png");
-  assert.match(hearts.alt, /four hand-drawn interconnected hearts/i);
+  const conditionPaths = ["/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia"];
+  assert.ok([...doc.querySelectorAll("main a[href]")].every(link => !conditionPaths.includes(link.getAttribute("href")!)));
+  assert.deepEqual([...doc.querySelectorAll('footer nav[aria-label="Learning differences"] a')].map(link => link.getAttribute("href")), conditionPaths);
   const beliefImages = [...doc.querySelectorAll<HTMLImageElement>(".home-approach .principle-art img")];
   assert.deepEqual(beliefImages.map(image => new URL(image.src).searchParams.get("url")), Array(4).fill("/images/principles-atlas.png"));
   assert.equal(doc.querySelectorAll("main > [data-paths-section]").length, 1);
@@ -124,7 +122,7 @@ test("story and why we exist stand alone; all four topic pages have local explan
   }
 });
 
-test("the desktop and mobile menus use the original link order", () => {
+test("both menus keep their link order and the hidden Founder’s Message URL still redirects", () => {
   const dom = page();
   const { document } = dom.window;
   const menu = document.querySelector(".mobile-site-menu")!;
@@ -139,10 +137,14 @@ test("the desktop and mobile menus use the original link order", () => {
       ["/", "/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia", "/get-involved"]);
     const groups = [...nav.querySelectorAll(":scope > details")];
     assert.deepEqual(groups.map(group => [...group.querySelectorAll("a")].map(a => a.getAttribute("href"))), [
-      ["/our-story", "/about", "/founders-message", "/what-we-do", "/our-approach", "/values", "/policies"],
+      ["/our-story", "/about", "/what-we-do", "/our-approach", "/values", "/policies"],
     ]);
     assert.ok(groups.every(group => !group.hasAttribute("open")));
   }
+  assert.equal(document.querySelector('a[href="/founders-message"]'), null);
+  const { status, headers } = JSON.parse(fs.readFileSync(path.join(built, "founders-message.meta"), "utf8"));
+  assert.equal(status, 307);
+  assert.equal(headers.location, "/our-story");
   dom.window.close();
 });
 
@@ -213,12 +215,6 @@ test("all internal route links and fragments resolve in production HTML", () => 
       const destination = decodeURIComponent(url.pathname)
         .replace(/^\//, "")
         .replace(/\/$/, "");
-      if (destination === "founders-message" && !url.hash) {
-        const { status, headers } = JSON.parse(fs.readFileSync(path.join(built, "founders-message.meta"), "utf8"));
-        assert.equal(status, 307);
-        assert.equal(headers.location, "/our-story");
-        continue;
-      }
       assert.ok(
         routes.includes(destination),
         `${route}: unknown route ${url.pathname}`,
