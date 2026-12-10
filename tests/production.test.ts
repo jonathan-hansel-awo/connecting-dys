@@ -70,7 +70,7 @@ test("inline journey exposes its first board before hydration and keeps the foot
   const dom = page();
   const section = dom.window.document.querySelector("[data-paths-section]")!;
   assert.ok(section.textContent?.includes("Three short chapters"));
-  assert.doesNotMatch(section.textContent || "", /Pause here to play/);
+  assert.match(section.textContent || "", /Pause here to play/);
   const dedicated = page("paths-to-belonging");
   assert.match(dedicated.window.document.querySelector("[data-paths-section]")!.textContent || "", /Pause here to play/);
   dedicated.window.close();
@@ -82,19 +82,19 @@ test("inline journey exposes its first board before hydration and keeps the foot
   dom.window.close();
 });
 
-test("homepage follows the supplied order and guides visitors to the existing pages", () => {
+test("homepage uses the original section order and links", () => {
   const dom = page(); const doc = dom.window.document;
   assert.deepEqual([...doc.querySelectorAll("main > section")].map(s => s.getAttribute("aria-labelledby")),
-    ["hero-title", "paths-title", "recognition-title", "approach-title", "support-title", "community-model-title", "families-title", "our-community-title", "invitation-title", "final-message-title"]);
+    ["hero-title", "paths-title", "stand-title", "recognition-title", "support-title", "approach-title", "invitation-title"]);
   assert.equal(doc.querySelectorAll("main .difference-row, main [data-source-id], main .about-home").length, 0);
   assert.equal(doc.querySelectorAll(".hero-copy .copy-panel").length, 0, "the welcome is an open banner");
-  assert.deepEqual([...doc.querySelectorAll(".hero .hero-actions a")].map(link => link.getAttribute("href")), ["#our-community", "/get-involved#register-interest"]);
-  assert.deepEqual([...doc.querySelectorAll(".invitation .hero-actions a")].map(link => link.getAttribute("href")), ["/get-involved#register-interest", "/get-involved"]);
+  assert.deepEqual([...doc.querySelectorAll(".hero .hero-actions a")].map(link => link.getAttribute("href")), ["/get-involved#register-interest"]);
+  assert.deepEqual([...doc.querySelectorAll(".invitation .hero-actions a")].map(link => link.getAttribute("href")), ["/get-involved#register-interest", "/get-involved#contact"]);
   assert.equal(doc.querySelectorAll(".hero-dys-embrace img, .recognition-photo, .home-approach .bridge-artwork").length, 3);
   const conditionPaths = ["/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia"];
   assert.ok([...doc.querySelectorAll("main a[href]")].every(link => !conditionPaths.includes(link.getAttribute("href")!)));
   assert.deepEqual([...doc.querySelectorAll('footer nav[aria-label="Learning differences"] a')].map(link => link.getAttribute("href")), conditionPaths);
-  const beliefImages = [...doc.querySelectorAll<HTMLImageElement>(".home-approach .principle-art img")];
+  const beliefImages = [...doc.querySelectorAll<HTMLImageElement>(".home-principles .principle-art img")];
   assert.deepEqual(beliefImages.map(image => new URL(image.src).searchParams.get("url")), Array(4).fill("/images/principles-atlas.png"));
   assert.equal(doc.querySelectorAll("main > [data-paths-section]").length, 1);
   assert.ok(doc.querySelector(".recognition-figure figcaption")?.textContent?.includes("Background edited for privacy"));
@@ -666,7 +666,7 @@ test("interest forms start collapsed in native disclosures and welcome uses a de
   assert.equal(home.window.document.querySelectorAll(".hero-note,.hero-wordmark").length, 0);
   assert.equal(home.window.document.querySelector("[data-hero-backdrop]")!.getAttribute("aria-hidden"), "true");
   assert.equal(home.window.document.querySelectorAll(".home-building .home-nested-panel .nested-panel").length, 2);
-  assert.equal(home.window.document.querySelectorAll(".home-building .building-columns li").length, 5);
+  assert.deepEqual([...home.window.document.querySelectorAll(".home-building .building-columns ul")].map(list => list.children.length), [5, 5]);
   assert.equal(home.window.document.querySelectorAll(".home-approach .nested-panel ul li").length, 5);
   home.window.close();
 });
