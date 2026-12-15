@@ -252,7 +252,7 @@ test("new content removes personal attribution and provides on-page membership i
   assert.equal(membership.window.document.querySelectorAll("main form").length, 2);
   assert.doesNotMatch(membership.window.document.querySelector("main")!.textContent!, /download|nothing is submitted/i);
   for (const form of membership.window.document.querySelectorAll("main form")) {
-    assert.equal(form.getAttribute("action"), "mailto:info@conectingdys.org.uk");
+    assert.equal(form.getAttribute("action"), "/api/form-submissions");
     assert.equal(form.getAttribute("method"), "post", "no-JS fallback must never put personal data in a page URL");
     assert.ok(form.querySelector('input[name="acknowledgement"][required]'));
     assert.ok(form.querySelector('button[type="submit"][disabled]'), "no-JS users have the direct email link");
@@ -260,7 +260,13 @@ test("new content removes personal attribution and provides on-page membership i
   assert.match(membership.window.document.querySelector("main")!.textContent!, /expression of interest only/);
   assert.match(membership.window.document.querySelector("main")!.textContent!, /If you are aged 13–15:/);
   assert.match(membership.window.document.querySelector("main")!.textContent!, /If you are aged 16–17:/);
+  assert.equal(membership.window.document.querySelector("#contact a")?.getAttribute("href"), "mailto:info@connectingdys.org.uk");
   membership.window.close();
+  const volunteer = page("get-involved/volunteer");
+  const volunteerForm = volunteer.window.document.querySelector("main form")!;
+  assert.equal(volunteerForm.getAttribute("action"), "/api/form-submissions");
+  assert.deepEqual([...volunteerForm.querySelectorAll("[required]")].map(field => field.getAttribute("name")), ["fullName", "email", "motivation"]);
+  volunteer.window.close();
 });
 
 test("pre-paint bootstrap applies all fonts and saved reading choices", () => {

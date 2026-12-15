@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { BackgroundDoodles } from "@/components/background-doodles";
+import { EdgeDoodle } from "@/components/edge-doodle";
 import { InvolvementNavigation } from "@/components/involvement-navigation";
 import { SourcePanel } from "@/components/source-panel";
+import { VolunteerInterestForm } from "@/components/volunteer-interest-form";
 import documentCopy from "@/content/document-copy.json";
 
 export const metadata: Metadata = { title: documentCopy.volunteer.title };
@@ -28,8 +29,9 @@ export default function VolunteerPage() {
         }
         readingGrids={[[0, 4]]}
       >
-        <Link className="button" href="/get-involved#contact">Contact us about volunteering</Link>
+        <a className="button" href="#volunteer-interest">Express interest in volunteering</a>
       </SourcePanel>
+      <VolunteerInterestForm decoration={<EdgeDoodle motif="care" />} />
       <SourcePanel source="your-experience" id="your-experience" tone="teal" readingGrids={[[0, 3]]} />
       <InvolvementNavigation current="/get-involved/volunteer" />
       <BackgroundDoodles />

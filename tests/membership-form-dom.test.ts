@@ -5,17 +5,22 @@ import { createRoot } from "react-dom/client";
 import { JSDOM, VirtualConsole } from "jsdom";
 import { registerTsx } from "./helpers/register-tsx.mjs";
 
-test("actual membership forms validate age-specific details and prepare email handoffs", async suite => {
+test("actual membership forms validate age-specific details and submit securely", async suite => {
   const loader = registerTsx();
   const errors: string[] = [];
   const console = new VirtualConsole();
-  console.on("jsdomError", error => {
-    // jsdom cannot launch an external mail app; inspect the same encoded draft
-    // offered by the component's fallback link after the attempted handoff.
-    if (!error.message.includes("Not implemented: navigation")) errors.push(error.message);
-  });
+  console.on("jsdomError", error => errors.push(error.message));
   const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></html>", { url: "https://connecting-dys.example/membership", virtualConsole: console });
-  const globals = { window: dom.window, document: dom.window.document, FormData: dom.window.FormData, HTMLElement: dom.window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true };
+  const requests: Record<string, string>[] = [];
+  let responseStatus = 200;
+  const fetchSubmission: typeof fetch = async (url, init) => {
+    assert.equal(url, "/api/form-submissions");
+    assert.equal(init?.method, "POST");
+    assert.equal(new Headers(init.headers).get("Content-Type"), "application/json");
+    requests.push(JSON.parse(String(init.body)));
+    return Response.json(responseStatus === 200 ? { sent: true } : { code: "unavailable" }, { status: responseStatus });
+  };
+  const globals = { window: dom.window, document: dom.window.document, FormData: dom.window.FormData, HTMLElement: dom.window.HTMLElement, fetch: fetchSubmission, IS_REACT_ACT_ENVIRONMENT: true };
   const saved = new Map(Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, value });
   const { MembershipInterestForm } = await import("../src/components/membership-interest-form.tsx");
@@ -24,6 +29,8 @@ test("actual membership forms validate age-specific details and prepare email ha
   const form = () => doc.querySelector("form")!;
   const input = (name: string) => form().elements.namedItem(name) as HTMLInputElement;
   async function mount(kind: "young-people" | "young-adults") {
+    requests.length = 0;
+    responseStatus = 200;
     await act(async () => root.unmount()); root = createRoot(doc.getElementById("root")!);
     await act(async () => root.render(React.createElement(MembershipInterestForm, { kind })));
   }
@@ -43,35 +50,27 @@ test("actual membership forms validate age-specific details and prepare email ha
   function preference(value: string) {
     (form().querySelector(`input[name="informationPreference"][value="${value}"]`) as HTMLInputElement).checked = true;
   }
-  function draft() {
-    const href = form().querySelector<HTMLAnchorElement>("details a")?.href;
-    assert.ok(href, "fallback offers the same email draft");
-    const url = new URL(href);
-    assert.equal(url.protocol, "mailto:");
-    assert.equal(url.pathname, "info@conectingdys.org.uk");
-    assert.deepEqual([...url.searchParams.keys()], ["subject", "body"], "answers cannot inject email headers");
-    return url;
-  }
   try {
-    await suite.test("ages 13–15 require guardian details and prepare the requested information pack", async () => {
+    await suite.test("ages 13–15 use guardian contact and require an acknowledgement", async () => {
       await mount("young-people");
       assert.equal(doc.querySelector<HTMLButtonElement>("button")!.disabled, false);
       await submit();
-      assert.equal(doc.querySelector("textarea"), null, "invalid form cannot prepare a message");
+      assert.equal(requests.length, 0, "invalid form cannot send a message");
       input("fullName").value = "Sam & Co + É";
       input("preferredName").value = "Sam";
       await chooseAge("13"); fillGuardian(); preference("By email");
       assert.equal(input("email"), null, "younger visitors use guardian contact");
       await submit();
-      assert.equal(doc.querySelector("textarea"), null, "interest acknowledgement is required");
+      assert.equal(requests.length, 0, "interest acknowledgement is required");
       input("acknowledgement").checked = true;
       await submit();
-      const message = draft();
-      assert.match(message.searchParams.get("body")!, /Full name: Sam & Co \+ É/);
-      assert.match(message.searchParams.get("body")!, /Email: parent\+family@example.com/);
-      assert.match(message.searchParams.get("body")!, /Main contact: Parent \/ guardian/);
-      assert.match(message.searchParams.get("body")!, /Information pack preference: By email/);
-      assert.match(doc.querySelector('[role="status"]')!.textContent!, /press Send in your email app/);
+      assert.equal(requests.length, 1);
+      assert.equal(requests[0].fullName, "Sam & Co + É");
+      assert.equal(requests[0].guardianEmail, "parent+family@example.com");
+      assert.equal(requests[0].informationPreference, "By email");
+      assert.equal(requests[0].email, undefined);
+      assert.match(doc.querySelector('[role="status"]')!.textContent!, /received your interest/);
+      assert.equal(input("fullName").value, "");
       assert.equal(dom.window.location.pathname, "/membership");
       assert.equal(dom.window.location.search, "", "form data never enters the page URL");
     });
@@ -79,20 +78,24 @@ test("actual membership forms validate age-specific details and prepare email ha
       await mount("young-people"); await chooseAge("16");
       input("fullName").value = "Jamie"; fillGuardian(); preference("I would like someone to contact me first"); input("acknowledgement").checked = true;
       assert.equal(input("email").required, true);
-      await submit(); assert.equal(doc.querySelector("textarea"), null);
+      await submit(); assert.equal(requests.length, 0);
       input("email").value = "not-an-email";
-      await submit(); assert.equal(doc.querySelector("textarea"), null);
+      await submit(); assert.equal(requests.length, 0);
       input("email").value = "jamie@example.com";
+      responseStatus = 503;
       await submit();
-      assert.match(draft().searchParams.get("body")!, /Email: jamie@example.com/);
-      assert.match(draft().searchParams.get("body")!, /Parent \/ guardian details/);
-      assert.match(draft().searchParams.get("body")!, /Phone \(optional\): Not provided/);
+      assert.equal(requests[0].email, "jamie@example.com");
+      assert.equal(requests[0].guardianEmail, "parent+family@example.com");
+      assert.equal(input("email").value, "jamie@example.com", "a failed request keeps the visitor’s answers");
+      assert.match(doc.querySelector('[role="status"]')!.textContent!, /couldn’t confirm/);
       await chooseAge("15");
-      assert.equal(doc.querySelector("textarea"), null, "editing removes the stale prepared draft");
+      assert.equal(doc.querySelector('[role="status"]')!.textContent, "", "editing clears stale feedback");
+      responseStatus = 200;
       await submit();
-      assert.doesNotMatch(draft().searchParams.get("body")!, /jamie@example.com/);
+      assert.equal(requests.length, 2);
+      assert.equal(requests[1].email, undefined);
     });
-    await suite.test("adult age bands have independent contact fields and correctly encoded email bodies", async () => {
+    await suite.test("adult age bands submit their own contact fields", async () => {
       for (const age of ["18–20", "21–24"]) {
         await mount("young-adults"); await chooseAge(age);
         input("fullName").value = "Taylor & Morgan? #1";
@@ -100,15 +103,14 @@ test("actual membership forms validate age-specific details and prepare email ha
         input("phone").value = "+44 7000 000001";
         input("acknowledgement").checked = true;
         assert.equal(input("guardianEmail"), null);
-        await submit(); assert.equal(doc.querySelector("textarea"), null, "a pack preference is required");
+        await submit(); assert.equal(requests.length, 0, "a pack preference is required");
         preference("By email"); await submit();
-        const message = draft();
-        assert.match(message.searchParams.get("subject")!, /ages 18–24/);
-        assert.ok(message.searchParams.get("body")!.includes(`Age band: ${age}`));
-        assert.match(message.searchParams.get("body")!, /Taylor & Morgan\? #1/);
-        assert.match(message.searchParams.get("body")!, /taylor\+info@example.com/);
-        assert.doesNotMatch(message.searchParams.get("body")!, /guardian/i);
-        assert.equal(doc.querySelector<HTMLTextAreaElement>("textarea")!.value, message.searchParams.get("body")!.replace(/\r\n/g, "\n"));
+        assert.equal(requests.length, 1);
+        assert.equal(requests[0].kind, "young-adults");
+        assert.equal(requests[0].age, age);
+        assert.equal(requests[0].fullName, "Taylor & Morgan? #1");
+        assert.equal(requests[0].email, "taylor+info@example.com");
+        assert.equal(requests[0].guardianEmail, undefined);
       }
       assert.deepEqual(errors, []);
     });

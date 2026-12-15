@@ -91,7 +91,7 @@ The pre-paint script is static, contains no untrusted interpolation and does not
 
 See [docs/CONTENT_SOURCES.md](docs/CONTENT_SOURCES.md). The organisation’s existing website states that full services are not yet being delivered, so future aspirations are not presented as operational services. There are no invented members, testimonials, statistics, events or partner endorsements.
 
-Contact opens the verified published email address or points to the existing contact page. There is no simulated form submission, authentication, enrolment or community backend. Organisation policies continue to be maintained on the existing website; no new legal policy wording is fabricated. The site itself adds no analytics, tracking cookies or data-capture service. Reading preferences use local storage only.
+Contact links open `info@connectingdys.org.uk`. The membership and volunteering interest forms email their submissions to that mailbox and send a separate confirmation. Set the server-side `RESEND_API_KEY` and verify `connectingdys.org.uk` in Resend for outbound sending. The forms do not create accounts or store applications in an on-site database. Reading preferences use local storage only.
 
 ## Assets and licences
 

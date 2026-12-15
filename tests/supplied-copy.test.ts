@@ -28,7 +28,7 @@ const routeSources: Record<string, string[]> = {
   privacy: ["privacy-notice", ...policySources["privacy-policy"]],
 };
 const supplied = JSON.parse(fs.readFileSync("src/content/supplied-copy.json", "utf8"));
-const brandCopy = (text: string) => text.replaceAll("connectingdys@gmail.com", "info@conectingdys.org.uk").replace(/\bDys\b/g, "DYS").replace(/\bConnecting DYS CIC\b/g, "Connecting DYS");
+const brandCopy = (text: string) => text.replaceAll("connectingdys@gmail.com", "info@connectingdys.org.uk").replace(/\bDys\b/g, "DYS").replace(/\bConnecting DYS CIC\b/g, "Connecting DYS");
 const normalize = (text: string) => text.replace(/\s+/g, " ").trim();
 const conditionName = /\b(?:Dyslexia|Dyspraxia|Dyscalculia|Dysgraphia)\b/gi;
 const conditionGroup = /\b(?:Dyslexia|Dyspraxia|Dyscalculia|Dysgraphia)\b(?:(?:,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)(?:Dyslexia|Dyspraxia|Dyscalculia|Dysgraphia)\b){1,3}/gi;

@@ -179,13 +179,13 @@ test("Get involved combines the illustration, forms and contact details", async 
   await expect(page.getByRole("heading", { name: "What Can I Expect?", exact: true })).toBeVisible();
   await expect(page.locator("main:visible form")).toHaveCount(2);
   for (const form of await page.locator("main:visible form").all()) {
-    await expect(form).toHaveAttribute("action", "mailto:info@conectingdys.org.uk");
+    await expect(form).toHaveAttribute("action", "/api/form-submissions");
   }
   for (const name of ["How to express interest", "This is an expression of interest.", "Join us in creating something meaningful.", "Who Can Join"]) {
     await expect(page.getByRole("heading", { name, exact: true })).toHaveCount(0);
   }
   const contact = page.locator("main:visible #contact");
-  await expect(contact.getByRole("link", { name: "info@conectingdys.org.uk", exact: true })).toHaveAttribute("href", "mailto:info@conectingdys.org.uk");
+  await expect(contact.getByRole("link", { name: "info@connectingdys.org.uk", exact: true })).toHaveAttribute("href", "mailto:info@connectingdys.org.uk");
   await expect(contact).toContainText("Nottingham, United Kingdom");
   await expect(contact.getByRole("heading", { name: "Contact Us", exact: true })).toBeVisible();
   const useful = page.getByRole("navigation", { name: "Useful links", exact: true });
@@ -239,7 +239,7 @@ test("Get Involved opens its subpages and keeps each destination in the local na
     await expect(local.getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
     if (label === "Volunteer with Us") {
       await expect(page.getByRole("heading", { name: "Your Experience Has A Place Here.", exact: true })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Contact us about volunteering" })).toHaveAttribute("href", "/get-involved#contact");
+      await expect(page.getByRole("link", { name: "Express interest in volunteering" })).toHaveAttribute("href", "#volunteer-interest");
     }
     if (label === "Our Community Activities") {
       await expect(page.locator("[data-source-id='community-activities'] h2")).toHaveCount(6);
