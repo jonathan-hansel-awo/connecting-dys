@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ImageIcon } from "lucide-react";
 import { BackgroundDoodles } from "@/components/background-doodles";
-import { CommunityImage } from "@/components/community-image";
 import { InvolvementNavigation } from "@/components/involvement-navigation";
 import { SourcePanel } from "@/components/source-panel";
 import documentCopy from "@/content/document-copy.json";
@@ -15,7 +15,17 @@ export default function CommunityActivitiesPage() {
         source="community-activities"
         level={1}
         unboxedTitle
-        artwork={<CommunityImage />}
+        artwork={
+          <div className="editorial-scene">
+            <Image
+              src="/images/community-courtyard.webp"
+              alt="Illustration of young people painting, knitting and tending flowers in a sunny courtyard."
+              width={1536}
+              height={1024}
+              sizes="(max-width: 760px) 90vw, 45vw"
+            />
+          </div>
+        }
         readingGrids={[[0, 4], [4, 4], [8, 2]]}
       />
       <section className="organisation-section" aria-labelledby="activity-gallery">
