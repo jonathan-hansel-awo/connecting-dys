@@ -46,10 +46,7 @@ export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
         <header className="editorial-heading">
           <div>
             <h1>{page.label}</h1>
-            {slug === "about" && <>
-              {aboutOverview.map(text => <p key={text}>{text}</p>)}
-              <p>Our work is guided by a simple principle:<br />{brand.tagline}</p>
-            </>}
+            {slug === "about" && aboutOverview.slice(0, 3).map(text => <p key={text}>{text}</p>)}
           </div>
           {slug === "about" ? (
             <figure className="editorial-brand">
@@ -62,10 +59,21 @@ export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
       )}
 
       {slug === "about" && (
-        <nav className="article-links copy-panel panel-cream has-edge-doodle" aria-label="About Connecting DYS">
-          <EdgeDoodle motif="path" />
-          {aboutLinks.map(({ href, label }) => <Link href={href} key={href}>{label}</Link>)}
-        </nav>
+        <>
+          <div className="copy-panels">
+            <div className="reading-panel-grid">
+              <ParagraphPanels>{aboutOverview.slice(3, 7).map(text => <p key={text}>{text}</p>)}</ParagraphPanels>
+            </div>
+            <div className="reading-panel-grid">
+              <ParagraphPanels tone="teal">{aboutOverview.slice(7).map(text => <p key={text}>{text}</p>)}</ParagraphPanels>
+            </div>
+          </div>
+          <nav className="article-links copy-panel panel-cream has-edge-doodle" aria-label="About Connecting DYS">
+            <EdgeDoodle motif="path" />
+            {aboutLinks.map(({ href, label }) => <Link href={href} key={href}>{label}</Link>)}
+          </nav>
+          <SourcePanel source="what-we-stand-for" id="what-we-stand-for" tone="teal" readingGrids={[[3, 4]]} />
+        </>
       )}
       {slug === "purpose-mission-vision" && (
         <SourcePanels

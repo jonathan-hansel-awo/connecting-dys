@@ -1,9 +1,15 @@
-export const aboutIntro = "Connecting DYS is a community-led Community Interest Company based in Nottingham, supporting young people aged 13–24 with Dyslexia, Dyspraxia, Dyscalculia and Dysgraphia, alongside their families and carers.";
-
 export const aboutOverview = [
-  aboutIntro,
-  "We are building a welcoming and inclusive community where people can connect, share experiences, explore interests and discover their individual possibilities.",
-  "We believe that every young person deserves to feel understood, valued and included.",
+  "Connecting DYS is a community-led organisation bringing together teenagers, young adults and families of individuals with Dyslexia, Dyspraxia, Dyscalculia and Dysgraphia.",
+  "We are building a social, inclusive and activity-led community where young people can form friendships, share experiences, explore interests, discover strengths and develop in ways that are meaningful to them.",
+  "We recognise that understanding a DYS condition and finding a community that understands your experiences are two different things.",
+  "Access to information, diagnosis, educational support and practical assistance can be important, but these do not automatically provide friendship, belonging or opportunities to connect with people who have experienced similar journeys.",
+  "We exist to help bridge that gap.",
+  "We want to create more than somewhere to attend meetings or receive information. We want to create a place where young people can come together, take part in activities, explore different interests, try new things, develop practical abilities and enjoy being part of a community.",
+  "Some may find their enjoyment in art, music, reading, games, building, making or creating. Others may prefer quieter activities, social interaction, movement or simply having somewhere comfortable to spend time.",
+  "We recognise that everyone has different interests, preferences and ways of participating.",
+  "Our community will provide opportunities for young people to discover what they enjoy, develop what they are good at and explore possibilities at their own pace.",
+  "At Connecting DYS, people are more than their challenges, and their possibilities are not defined by their diagnoses.",
+  "We are building a community where everyone has a place, every experience matters and every DYS mind belongs.",
 ] as const;
 
 export const aboutCopy = {

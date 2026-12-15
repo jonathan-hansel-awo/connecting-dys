@@ -24,8 +24,8 @@ test("desktop shows the links and smaller screens open them with Menu", async ({
 
   const about = nav.locator(":scope > details").filter({ hasText: /^About/ });
   const summary = about.locator("summary");
-  await expect(nav.locator(":scope > details > summary")).toHaveText(["About"]);
-  await expect(nav.locator(":scope > a")).toHaveText(["Home", "Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia", "Get involved"]);
+  await expect(nav.locator(":scope > details > summary")).toHaveText(["About", "Get Involved"]);
+  await expect(nav.locator(":scope > a")).toHaveText(["Home", "Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia"]);
   for (const link of await nav.locator(":scope > a").all()) await expect(link).toBeVisible();
   await expect(about).not.toHaveAttribute("open");
   await summary.press("Enter");
@@ -110,7 +110,7 @@ test("About starts promptly and the welcome logo sits behind the title", async (
   await expect(heading).toBeVisible();
   const gap = await heading.evaluate(el => el.getBoundingClientRect().top) - await page.locator(".about-page").evaluate(el => el.getBoundingClientRect().top);
   expect(gap).toBeLessThan(32);
-  await expect(page.locator("main:visible [data-source-id]")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "What We Stand For", exact: true })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "About Connecting DYS" }).getByRole("link")).toHaveCount(5);
   for (const dark of [false, true]) {
     await page.getByRole("button", { name: "Reading settings", exact: true }).click();
@@ -175,6 +175,8 @@ test("Get involved combines the illustration, forms and contact details", async 
   await page.goto("/get-involved");
   await expect(page.locator("main:visible h1")).toHaveText("Get Involved");
   await expect(page.locator(".membership-page .community-scene img")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Young People", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What Can I Expect?", exact: true })).toBeVisible();
   await expect(page.locator("main:visible form")).toHaveCount(2);
   for (const form of await page.locator("main:visible form").all()) {
     await expect(form).toHaveAttribute("action", "mailto:info@conectingdys.org.uk");
@@ -213,6 +215,38 @@ test("Get involved combines the illustration, forms and contact details", async 
   }
   await page.goto("/get-involved");
   await page.screenshot({ path: info.outputPath("get-involved-combined.png"), fullPage: true });
+});
+
+test("Get Involved opens its subpages and keeps each destination in the local navigation", async ({ page }) => {
+  await page.goto("/");
+  const entries = [
+    ["Volunteer with Us", "/get-involved/volunteer"],
+    ["Our Community Activities", "/get-involved/community-activities"],
+    ["Get Involved", "/get-involved"],
+  ];
+  for (const [label, path] of entries) {
+    const nav = await openNavigation(page);
+    const group = nav.locator(":scope > details:last-child");
+    await group.locator("summary").press("Enter");
+    const link = group.getByRole("link", { name: label, exact: true });
+    await expect(link).toHaveAttribute("href", path);
+    const dropdown = await group.locator(".nav-dropdown").boundingBox();
+    expect(dropdown!.x + dropdown!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await link.click();
+    await expect(page).toHaveURL(path);
+    await expect(page.locator("main:visible h1")).toHaveText(label);
+    const local = page.getByRole("navigation", { name: "Get involved pages", exact: true });
+    await expect(local.getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
+    if (label === "Volunteer with Us") {
+      await expect(page.getByRole("heading", { name: "Your Experience Has A Place Here.", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Contact us about volunteering" })).toHaveAttribute("href", "/get-involved#contact");
+    }
+    if (label === "Our Community Activities") {
+      await expect(page.locator("[data-source-id='community-activities'] h2")).toHaveCount(6);
+      await expect(page.getByRole("heading", { name: "Activity Gallery" })).toBeVisible();
+      await expect(page.locator(".activity-gallery-placeholder")).toHaveCount(3);
+    }
+  }
 });
 
 test("policy cards offer native previews separately from their title links", async ({ page }, info) => {

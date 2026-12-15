@@ -45,6 +45,7 @@
   overscroll-behavior: contain;
 }
 .nav-dropdown a { display: flex; align-items: center; min-height: 44px; padding: .55rem .7rem; border-radius: .5rem; overflow-wrap: anywhere; }
+.site-nav-desktop > .nav-group:last-child > .nav-dropdown { left: auto; right: 0; }
 .site-navigation a:hover,
 .site-navigation [aria-current="page"],
 .nav-group > summary:hover,

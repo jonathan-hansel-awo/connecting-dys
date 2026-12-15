@@ -6,6 +6,7 @@ import vm from "node:vm";
 import { createHash } from "node:crypto";
 import { JSDOM } from "jsdom";
 import axe from "axe-core";
+import { aboutOverview } from "../src/content/about-copy.ts";
 
 const root = process.cwd();
 const built = path.join(root, ".next/server/app");
@@ -22,6 +23,8 @@ const routes = [
   "support",
   
   "get-involved",
+  "get-involved/volunteer",
+  "get-involved/community-activities",
   "accessibility",
   "dyslexia",
   "dyspraxia",
@@ -133,12 +136,13 @@ test("both menus keep their link order and the hidden Founder’s Message URL st
   assert.equal(navs.length, 2);
   for (const nav of navs) {
     assert.deepEqual([...nav.children].map(el => el.tagName === "DETAILS" ? el.querySelector("summary")!.textContent : el.textContent),
-      ["Home", "About", "Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia", "Get involved"]);
+      ["Home", "About", "Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia", "Get Involved"]);
     assert.deepEqual([...nav.querySelectorAll(":scope > a")].map(a => a.getAttribute("href")),
-      ["/", "/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia", "/get-involved"]);
+      ["/", "/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia"]);
     const groups = [...nav.querySelectorAll(":scope > details")];
     assert.deepEqual(groups.map(group => [...group.querySelectorAll("a")].map(a => a.getAttribute("href"))), [
       ["/our-story", "/about", "/what-we-do", "/our-approach", "/values", "/policies"],
+      ["/get-involved", "/get-involved/volunteer", "/get-involved/community-activities"],
     ]);
     assert.ok(groups.every(group => !group.hasAttribute("open")));
   }
@@ -512,8 +516,8 @@ test("About Us introduces Connecting DYS and links to the separate pages", () =>
   const dom = page("about");
   const main = dom.window.document.querySelector("main")!;
   assert.equal(main.querySelector("h1")!.textContent, "About Us");
-  assert.equal(main.querySelectorAll("p").length, 4);
-  assert.equal(main.querySelectorAll("[data-source-id]").length, 0);
+  assert.deepEqual([...main.querySelectorAll(":scope > .editorial-heading p, :scope > .copy-panels p")].map(node => node.textContent), [...aboutOverview]);
+  assert.equal(main.querySelector("#what-we-stand-for")?.textContent, "What We Stand For");
   assert.deepEqual([...main.querySelectorAll("nav a")].map(link => link.getAttribute("href")),
     ["/our-story", "/why-we-exist", "/purpose-mission-vision", "/values", "/policies"]);
   dom.window.close();

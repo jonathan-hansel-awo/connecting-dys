@@ -1,8 +1,8 @@
-import { aboutCopy, aboutIntro } from "./about-copy";
+import { aboutCopy, aboutOverview } from "./about-copy";
 import documentCopy from "./document-copy.json";
 
 export const organisationPages = {
-  about: { label: "About Us", intro: aboutIntro },
+  about: { label: "About Us", intro: aboutOverview[0] },
   "our-story": { label: "Our Story", source: "story", intro: documentCopy.story.blocks[0].text },
   "why-we-exist": { label: aboutCopy.why.title, source: "why", intro: aboutCopy.why.paragraphs[0] },
   "purpose-mission-vision": { label: "Our Purpose, Mission and Vision", intro: aboutCopy.purpose.paragraphs[0] },

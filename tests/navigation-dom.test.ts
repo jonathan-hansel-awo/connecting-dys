@@ -20,7 +20,10 @@ test("actual dropdown navigation restores Escape focus and dismisses outside", a
     const nav = doc.querySelector("nav")!;
     const about = nav.querySelector<HTMLDetailsElement>(".nav-group")!;
     assert.equal(nav.querySelector('a[href="/our-story"]')?.getAttribute("aria-current"), "page");
-    assert.ok(nav.querySelector(':scope > a[href="/get-involved"]'));
+    const involvement = nav.querySelector<HTMLDetailsElement>(".nav-group:last-child")!;
+    assert.deepEqual([...involvement.querySelectorAll("a")].map(item => item.getAttribute("href")), [
+      "/get-involved", "/get-involved/volunteer", "/get-involved/community-activities",
+    ]);
     const link = about.querySelector<HTMLAnchorElement>('a[href="/about"]')!;
     await flush(() => { about.open = true; });
     assert.equal(about.open, true);

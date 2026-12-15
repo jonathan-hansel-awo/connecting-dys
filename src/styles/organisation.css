@@ -18,6 +18,15 @@
 .belonging-path { display: flex; gap: 2rem; border-bottom: 2px dashed currentColor; padding-bottom: .75rem; color: var(--reading-accent, var(--brand-teal)); }
 .belonging-path span { width: .65rem; height: .65rem; border-radius: 50%; background: currentColor; }
 .organisation-section { margin-block: 3.5rem; }
+.activity-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1.1rem; margin-block-start: 1.25rem; }
+.activity-gallery-grid > .activity-gallery-placeholder {
+  aspect-ratio: 3 / 2;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border-style: dashed;
+  color: var(--reading-accent, var(--brand-teal));
+}
 .picture-cue { width: 3.5rem; height: 3.5rem; border: 1px solid var(--rule); border-radius: 1rem; display: inline-flex; align-items: center; justify-content: center; color: var(--reading-accent, var(--brand-teal)); flex-shrink: 0; }
 .picture-cue svg { width: 1.9rem; height: 1.9rem; }
 .purpose-row { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; padding-block: 1.7rem; border-bottom: 1px solid var(--rule); }

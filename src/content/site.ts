@@ -69,3 +69,9 @@ export const aboutLinks = [
   { href: "/values", label: "Our BRIDGE Values" },
   { href: "/policies", label: "Our Policies" },
 ] as const;
+
+export const involvementLinks = [
+  { href: "/get-involved", label: "Get Involved" },
+  { href: "/get-involved/volunteer", label: "Volunteer with Us" },
+  { href: "/get-involved/community-activities", label: "Our Community Activities" },
+] as const;

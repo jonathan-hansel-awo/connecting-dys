@@ -1,4 +1,75 @@
 {
+  "what-we-stand-for": {
+    "title": "What We Stand For",
+    "blocks": [
+      {"type": "paragraph", "text": "Our beliefs shape the community we build."},
+      {"type": "paragraph", "text": "At Connecting DYS, we believe in creating a community where people are understood, valued and given opportunities to flourish."},
+      {"type": "paragraph", "text": "Our approach is guided by four beliefs:"},
+      {"type": "heading", "text": "Community Over Isolation"},
+      {"type": "paragraph", "text": "We believe nobody should have to navigate their DYS journey alone. Connection, friendship and shared experiences help create a sense of belonging."},
+      {"type": "heading", "text": "Lived Experience Over Assumptions"},
+      {"type": "paragraph", "text": "We believe every experience deserves to be heard. We listen, learn and recognise that no two DYS journeys are the same."},
+      {"type": "heading", "text": "Inclusion Over Exclusion"},
+      {"type": "paragraph", "text": "We believe everyone deserves a place where they feel welcomed, respected and able to participate in their own way."},
+      {"type": "heading", "text": "Strengths Over Stigma"},
+      {"type": "paragraph", "text": "We believe people should be recognised for who they are, what they bring and what they can become, not defined by labels or misconceptions."},
+      {"type": "paragraph", "text": "Different minds. Shared experiences. One community."}
+    ]
+  },
+  "young-people": {
+    "title": "Young People",
+    "blocks": [
+      {"type": "paragraph", "text": "A community where you can find your place."},
+      {"type": "paragraph", "text": "Connecting DYS is for teenagers and young adults aged 13–24 with:"},
+      {"type": "list", "items": ["Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia"]},
+      {"type": "paragraph", "text": "You may have one DYS condition or more than one. You may have a formal diagnosis, be exploring your experiences or simply be looking for people who understand aspects of your journey."},
+      {"type": "paragraph", "text": "You do not have to be the same as everyone else to belong."},
+      {"type": "heading", "text": "What Can I Expect?"},
+      {"type": "paragraph", "text": "We are building opportunities for young people to:"},
+      {"type": "list", "items": ["Meet others and develop friendships.", "Take part in activities and explore different interests.", "Hear from people with different experiences.", "Share your ideas or simply listen.", "Have opportunities to discover things you enjoy."]},
+      {"type": "paragraph", "text": "There is no expectation to participate in everything or to share personal experiences. Everyone should have room to take part in their own way."}
+    ]
+  },
+  "volunteer": {
+    "title": "Volunteer with Us",
+    "blocks": [
+      {"type": "paragraph", "text": "Help us create opportunities that bring people together."},
+      {"type": "paragraph", "text": "You can support Connecting DYS by:"},
+      {"type": "list", "items": ["Volunteering your time and skills."]},
+      {"type": "paragraph", "text": "Every contribution can help us develop opportunities for young people and families."},
+      {"type": "paragraph", "text": "Together, we can help build a community where different experiences are recognised and everyone has room to flourish."}
+    ]
+  },
+  "your-experience": {
+    "title": "Your Experience Has A Place Here.",
+    "blocks": [
+      {"type": "paragraph", "text": "Connecting DYS wants families and carers to have somewhere they can connect with others who may understand parts of their experience."},
+      {"type": "paragraph", "text": "Sometimes, you may want to exchange ideas or learn from someone who has faced a similar situation. Sometimes, you may simply need to talk, express your frustrations or feel that someone understands what you are going through."},
+      {"type": "paragraph", "text": "You should not feel that your experiences or questions are unimportant."}
+    ]
+  },
+  "community-activities": {
+    "title": "Our Community Activities",
+    "blocks": [
+      {"type": "paragraph", "text": "There is more than one way to take part."},
+      {"type": "paragraph", "text": "We recognise that everyone has different interests, preferences and ways of participating."},
+      {"type": "paragraph", "text": "We want our community to offer a variety of opportunities so that young people can explore different interests and find activities they enjoy."},
+      {"type": "paragraph", "text": "As Connecting DYS develops, we hope to introduce opportunities across areas such as:"},
+      {"type": "heading", "text": "Community Gatherings"},
+      {"type": "paragraph", "text": "Regular opportunities to meet, connect, enjoy activities and build friendships."},
+      {"type": "heading", "text": "Creative And Practical Exploration"},
+      {"type": "paragraph", "text": "Opportunities to experiment with creative, practical and hands-on activities, discover interests and develop new skills."},
+      {"type": "heading", "text": "Peer Connection"},
+      {"type": "paragraph", "text": "A welcoming space to meet others, share experiences and learn from different journeys."},
+      {"type": "heading", "text": "Family And Carer Connections"},
+      {"type": "paragraph", "text": "Opportunities for families and carers to meet, exchange information, learn and connect with others in the community."},
+      {"type": "heading", "text": "Workshops And Learning Opportunities"},
+      {"type": "paragraph", "text": "Sessions that encourage exploration, understanding, personal development and the sharing of useful knowledge."},
+      {"type": "heading", "text": "Strengths Showcase"},
+      {"type": "paragraph", "text": "An opportunity to celebrate the interests, talents, creativity, achievements and contributions of our community members."},
+      {"type": "paragraph", "text": "These are examples of the opportunities we hope to develop over time in response to member interests, available resources and opportunities."}
+    ]
+  },
   "story": {
     "title": "Our Story",
     "blocks": [

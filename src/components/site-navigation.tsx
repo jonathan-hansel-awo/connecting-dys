@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
-import { differences } from "@/content/site";
+import { differences, involvementLinks } from "@/content/site";
 
 const aboutMenuLinks = [
   { href: "/our-story", label: "Our story" },
@@ -33,21 +33,25 @@ export function SiteNavigation() {
     };
   }, []);
 
+  const group = (label: string, links: readonly { href: string; label: string }[]) => (
+    <details className="nav-group" data-current={links.some(({ href }) => href === pathname) || undefined}>
+      <summary>{label}<ChevronDown size={16} aria-hidden="true" /></summary>
+      <div className="nav-dropdown">
+        {links.map(({ href, label }) => (
+          <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
+        ))}
+      </div>
+    </details>
+  );
+
   const navigation = (variant: "desktop" | "mobile") => (
     <nav className={`site-navigation site-nav-${variant}`} aria-label="Main navigation">
       <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
-      <details className="nav-group" data-current={aboutMenuLinks.some(({ href }) => href === pathname) || undefined}>
-        <summary>About<ChevronDown size={16} aria-hidden="true" /></summary>
-        <div className="nav-dropdown">
-          {aboutMenuLinks.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
-          ))}
-        </div>
-      </details>
+      {group("About", aboutMenuLinks)}
       {differences.map(({ slug, name }) => (
         <Link key={slug} href={`/${slug}`} aria-current={pathname === `/${slug}` ? "page" : undefined}>{name}</Link>
       ))}
-      <Link href="/get-involved" aria-current={pathname === "/get-involved" ? "page" : undefined}>Get involved</Link>
+      {group("Get Involved", involvementLinks)}
     </nav>
   );
 

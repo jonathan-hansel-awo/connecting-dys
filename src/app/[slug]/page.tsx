@@ -12,14 +12,13 @@ import { BridgeArtwork } from "@/components/bridge-artwork";
 import { CommunityImage } from "@/components/community-image";
 import { DifferencePage } from "@/components/difference-page";
 import { PathsToBelongingSection } from "@/features/paths-to-belonging/section";
-import { MembershipPage } from "@/components/membership-page";
 import { DysConnections } from "@/components/dys-connections";
 import { SourcePanel, SourcePanels, ParagraphPanels } from "@/components/source-panel";
 
-const pages = [...Object.keys(organisationPages), ...Object.keys(policies), "policies", "paths-to-belonging", "founders-message", "membership", "support", "get-involved", "contact", "accessibility"];
+const pages = [...Object.keys(organisationPages), ...Object.keys(policies), "policies", "paths-to-belonging", "founders-message", "membership", "support", "contact", "accessibility"];
 const titles: Record<string, string> = {
   ...Object.fromEntries(Object.entries(organisationPages).map(([slug, page]) => [slug, page.label])),
-  support: "Information & Support", "get-involved": "Get involved", contact: "Contact Connecting DYS", accessibility: "Accessibility Statement", membership: "Register Your Interest", "paths-to-belonging": "Paths to Belonging", policies: "Our Policies",
+  support: "Information & Support", contact: "Contact Connecting DYS", accessibility: "Accessibility Statement", membership: "Register Your Interest", "paths-to-belonging": "Paths to Belonging", policies: "Our Policies",
   ...Object.fromEntries(Object.entries(policies).map(([slug, policy]) => [slug, policy.title])),
 };
 export function generateStaticParams() { return [...pages, ...differences.map(d => d.slug)].map(slug => ({ slug })); }
@@ -38,7 +37,6 @@ export default async function ReadingPage({ params }: { params: Promise<{ slug: 
   if (slug === "policies" || Object.hasOwn(policies, slug)) return <PolicyPage slug={slug} />;
   if (difference) return <DifferencePage difference={difference} />;
   if (slug === "paths-to-belonging") return <main id="main-content" tabIndex={-1} className="game-page"><div className="wrap"><header className="editorial-heading"><div><h1>A little path to connection</h1></div></header></div><PathsToBelongingSection /><BackgroundDoodles /></main>;
-  if (slug === "get-involved") return <MembershipPage />;
   if (Object.hasOwn(organisationPages, slug)) return <OrganisationPage slug={slug as OrganisationSlug} />;
   return <main id="main-content" tabIndex={-1} className="reading-page wrap">
     <header className="editorial-heading"><div><h1>{titles[slug]}</h1></div>{slug === "support" ? <CommunityImage /> : slug === "accessibility" ? <BridgeArtwork /> : null}</header>

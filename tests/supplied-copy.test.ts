@@ -11,13 +11,16 @@ const policySources = JSON.parse(fs.readFileSync("src/content/policy-source-keys
 type EditorialSection = { title: string; blocks: ({ type: "list"; items: string[] } | { type: "paragraph" | "heading"; text: string })[] };
 const documentCopy: Record<string, EditorialSection> = JSON.parse(fs.readFileSync("src/content/document-copy.json", "utf8"));
 const routeSources: Record<string, string[]> = {
+  about: ["what-we-stand-for"],
   "why-we-exist": ["why"],
   "purpose-mission-vision": ["purpose", "mission", "vision"],
   "our-story": ["story"],
   "what-we-do": ["work-intro", ...Array.from({ length: 6 }, (_, i) => `work-${i + 1}`), "how-we-bring-it-together"],
   "our-approach": ["approach-intro", ...Array.from({ length: 5 }, (_, i) => `approach-${i + 1}`), "commitment"],
   values: ["values-summary", ...[..."BRIDGE"].map(letter => `value-${letter}`)],
-  "get-involved": ["become-part-of-our-community", "support-our-community"],
+  "get-involved": ["young-people", "become-part-of-our-community", "support-our-community"],
+  "get-involved/volunteer": ["volunteer", "your-experience"],
+  "get-involved/community-activities": ["community-activities"],
   support: ["support-peer", "support-family", "support-workshops", "support-forums"],
   accessibility: ["accessibility"], confidentiality: ["confidentiality"],
   cookies: ["cookies-original"], disclaimer: ["disclaimer"], "data-retention": ["data-retention"],
