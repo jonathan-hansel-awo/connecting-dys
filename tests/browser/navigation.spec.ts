@@ -120,7 +120,7 @@ test("About starts promptly and the welcome logo sits behind the title", async (
     await page.screenshot({ path: info.outputPath(`about-${dark ? "dark" : "light"}.png`), fullPage: true });
   }
   await page.goto("/");
-  await expect(page.locator("#hero-title")).toHaveText("Welcome toConnecting DYS");
+  await expect(page.locator("#hero-title")).toHaveText("Welcome to Connecting DYS");
   await expect(page.locator("[data-hero-backdrop]")).toHaveAttribute("aria-hidden", "true");
   await expect(page.locator(".hero-note, .hero-wordmark")).toHaveCount(0);
   const logo = await page.locator(".hero-dys-embrace").boundingBox();

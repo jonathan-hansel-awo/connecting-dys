@@ -63,7 +63,7 @@ test("dark materials retain contrast across four backgrounds, textures and spaci
     }
   }
   await page.keyboard.press("Escape");
-  for (const selector of [".hero", ".home-principles", "#recognition", ".home-building", ".home-approach", ".invitation"]) {
+  for (const selector of [".hero", ".home-principles", "#paths-to-belonging", "#recognition", ".home-building", ".invitation"]) {
     await page.locator(selector).scrollIntoViewIfNeeded();
     expect((await audit(page)).violations, selector).toEqual([]);
     await page.screenshot({ path: info.outputPath(`dark-${selector.replace(/[^a-z0-9-]+/gi, "-").replace(/^-+/, "")}.png`) });

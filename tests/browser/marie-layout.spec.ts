@@ -97,7 +97,7 @@ test("reference grids and the new story photo reflow in both themes", async ({ p
     await page.getByRole("button", { name: "Reading settings", exact: true }).click();
     await page.getByRole("checkbox", { name: "Dark mode", exact: true }).setChecked(dark);
     await page.keyboard.press("Escape");
-    for (const selector of [".hero", ".home-building", ".home-approach"]) {
+    for (const selector of [".hero", ".home-principles", ".home-building"]) {
       await page.locator(selector).scrollIntoViewIfNeeded();
       await page.locator(selector).screenshot({ path: info.outputPath(selector.slice(1) + (dark ? "-dark.png" : "-light.png")) });
     }

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const scenes = [".hero", ".home-principles", "#recognition", ".home-building", ".home-approach", ".invitation", ".site-footer"];
+const scenes = [".hero", ".home-principles", "#paths-to-belonging", "#recognition", ".home-building", ".invitation", ".site-footer"];
 const fonts = ["Open Sans", "Arial", "Verdana", "Atkinson Hyperlegible", "OpenDyslexic"];
 const backgrounds = ["Cream", "White", "Soft blue", "Soft peach"];
 const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];

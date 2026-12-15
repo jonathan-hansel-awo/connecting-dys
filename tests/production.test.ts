@@ -66,31 +66,32 @@ test("previous logo sources remain intact and the selected word-heart identity i
 
 });
 
-test("inline journey exposes its first board before hydration and keeps the footer available", () => {
-  const dom = page();
-  const section = dom.window.document.querySelector("[data-paths-section]")!;
-  assert.ok(section.textContent?.includes("Three short chapters"));
-  assert.match(section.textContent || "", /Pause here to play/);
-  const dedicated = page("paths-to-belonging");
-  assert.match(dedicated.window.document.querySelector("[data-paths-section]")!.textContent || "", /Pause here to play/);
-  dedicated.window.close();
-  assert.ok(section.querySelector("noscript")?.textContent?.includes("need JavaScript"));
-  assert.ok(section.querySelector("[data-paths-game]"));
-  assert.ok(section.querySelector(".paths-world"));
-  assert.ok([...section.querySelectorAll("button")].every((button) => button.disabled));
-  assert.ok(dom.window.document.getElementById("site-footer"));
-  dom.window.close();
+test("both journeys expose a named section and a first board before hydration", () => {
+  for (const route of ["", "paths-to-belonging"]) {
+    const dom = page(route);
+    const section = dom.window.document.querySelector("[data-paths-section]")!;
+    const title = section.querySelector("h2");
+    assert.equal(title?.textContent, "Paths to Belonging");
+    assert.equal(section.getAttribute("aria-labelledby"), title?.id);
+    assert.ok(section.querySelector("noscript")?.textContent?.includes("need JavaScript"));
+    assert.ok(section.querySelector("[data-paths-game]"));
+    assert.ok(section.querySelector(".paths-world"));
+    assert.ok([...section.querySelectorAll("button")].every((button) => button.disabled));
+    assert.ok(dom.window.document.getElementById("site-footer"));
+    dom.window.close();
+  }
 });
 
-test("homepage uses the original section order and links", () => {
+test("homepage uses the current section order and links", () => {
   const dom = page(); const doc = dom.window.document;
   assert.deepEqual([...doc.querySelectorAll("main > section")].map(s => s.getAttribute("aria-labelledby")),
-    ["hero-title", "paths-title", "stand-title", "recognition-title", "support-title", "approach-title", "invitation-title"]);
+    ["hero-title", "stand-title", "paths-title", "recognition-title", "support-title", "invitation-title"]);
   assert.equal(doc.querySelectorAll("main .difference-row, main [data-source-id], main .about-home").length, 0);
   assert.equal(doc.querySelectorAll(".hero-copy .copy-panel").length, 0, "the welcome is an open banner");
   assert.deepEqual([...doc.querySelectorAll(".hero .hero-actions a")].map(link => link.getAttribute("href")), ["/get-involved#register-interest"]);
   assert.deepEqual([...doc.querySelectorAll(".invitation .hero-actions a")].map(link => link.getAttribute("href")), ["/get-involved#register-interest", "/get-involved#contact"]);
-  assert.equal(doc.querySelectorAll(".hero-dys-embrace img, .recognition-photo, .home-approach .bridge-artwork").length, 3);
+  assert.ok(doc.querySelector(".hero-dys-embrace img"));
+  assert.ok(doc.querySelector(".recognition-photo"));
   const conditionPaths = ["/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia"];
   assert.ok([...doc.querySelectorAll("main a[href]")].every(link => !conditionPaths.includes(link.getAttribute("href")!)));
   assert.deepEqual([...doc.querySelectorAll('footer nav[aria-label="Learning differences"] a')].map(link => link.getAttribute("href")), conditionPaths);
@@ -663,12 +664,12 @@ test("interest forms start collapsed in native disclosures and welcome uses a de
   assert.ok(disclosures.every(el => !el.hasAttribute("open") && el.querySelector("summary") && el.querySelector("form")));
   interest.window.close();
   const home = page();
-  assert.equal(home.window.document.querySelector("#hero-title")!.textContent, "Welcome toConnecting DYS");
+  assert.equal(home.window.document.querySelector("#hero-title")!.textContent, "Welcome to Connecting DYS");
+  assert.equal(home.window.document.querySelector("#recognition-title")!.textContent, "A Place to Belong");
   assert.equal(home.window.document.querySelectorAll(".hero-note,.hero-wordmark").length, 0);
   assert.equal(home.window.document.querySelector("[data-hero-backdrop]")!.getAttribute("aria-hidden"), "true");
   assert.equal(home.window.document.querySelectorAll(".home-building .home-nested-panel .nested-panel").length, 2);
   assert.deepEqual([...home.window.document.querySelectorAll(".home-building .building-columns ul")].map(list => list.children.length), [5, 5]);
-  assert.equal(home.window.document.querySelectorAll(".home-approach .nested-panel ul li").length, 5);
   home.window.close();
 });
 

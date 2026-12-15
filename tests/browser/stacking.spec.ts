@@ -21,7 +21,7 @@ test("whole sections pause while the next opaque sheet rises over them", async (
   await ready(page);
   await expect(page.locator("main[data-home-story]")).toHaveAttribute("data-section-stack", "on");
   const results = [];
-  for (const selector of [".hero", ".home-building", ".home-approach"]) {
+  for (const selector of [".hero", ".home-principles", ".home-building"]) {
     const geometry = await page.locator(selector).evaluate((sheet) => {
       // Measure with stickiness paused, just as ScrollTrigger refresh does.
       const main = sheet.parentElement!;
@@ -56,8 +56,7 @@ test("whole sections pause while the next opaque sheet rises over them", async (
     await page.screenshot({ path: info.outputPath(`${selector.slice(1)}-stacked.png`) });
     results.push({ selector, geometry, early, late });
   }
-  // The invitation keeps its paint order over About, then scrolls naturally
-  // into the optional journey so neither ending can cover the other's links.
+  // The invitation and interactive journey scroll naturally.
   await expect(page.locator(".invitation")).toHaveCSS("position", "relative");
   expect(["relative", "static"]).toContain(await page.locator("[data-paths-section]").evaluate(el => getComputedStyle(el).position));
   await info.attach("section-stacking", { body: JSON.stringify(results, null, 2), contentType: "application/json" });

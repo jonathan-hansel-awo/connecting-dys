@@ -4,7 +4,6 @@ import { BackgroundDoodles } from "@/components/background-doodles";
 import { HeroMarginCurves } from "@/components/hero-margin-curves";
 import { HeroDysEmbrace } from "@/components/hero-dys-embrace";
 import { HomeStoryMotion } from "@/components/home-story-motion";
-import { BridgeArtwork } from "@/components/bridge-artwork";
 import { PathsToBelongingSection } from "@/features/paths-to-belonging/section";
 import { FinalePath } from "@/components/finale-path";
 
@@ -33,7 +32,7 @@ export default function HomePage() {
         </div>
         <div className="hero-copy">
           <h1 id="hero-title">
-            Welcome to
+            Welcome to{" "}
             <br />
             Connecting <span className="dys-word">DYS</span>
           </h1>
@@ -117,13 +116,13 @@ export default function HomePage() {
           <div className="recognition-copy">
             <p className="eyebrow">More than a Condition</p>
             <h2 id="recognition-title">
-              A Place
+              A Place{" "}
               <br />
               to Belong
             </h2>
             <p>
               Connecting DYS brings together young people with different
-              experiences, interests and identities. You don't have to share the
+              experiences, interests and identities. You don&apos;t have to share the
               same journey to find common ground. Whether you are a young person
               looking to connect or a family seeking understanding, there is
               room for you here.

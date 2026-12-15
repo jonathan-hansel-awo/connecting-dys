@@ -21,10 +21,11 @@ export class JourneyBoundary extends Component<{ children?: ReactNode }, { faile
   }
 }
 
-export function PathsToBelongingSection({ embedded = false, showPauseNote = true }: { embedded?: boolean; showPauseNote?: boolean } = {}) {
+export function PathsToBelongingSection({ embedded = false }: { embedded?: boolean } = {}) {
   return <section id="paths-to-belonging" className={`paths-section ${embedded ? "paths-embedded" : "surface-paper"}`} aria-labelledby="paths-title" data-paths-section>
     <div className={embedded ? "paths-inner" : "wrap"}>
-
+      <h2 id="paths-title" className="sr-only">Paths to Belonging</h2>
+      <noscript><p>The puzzle controls need JavaScript. You can still explore the picture and use every contact and support link.</p></noscript>
       <JourneyBoundary><Journey /></JourneyBoundary>
     </div>
   </section>;
