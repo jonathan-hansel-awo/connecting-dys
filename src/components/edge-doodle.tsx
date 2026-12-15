@@ -14,7 +14,7 @@ export type EdgeDoodleMotif = "connection" | "conversation" | "growth" | "bridge
 export const editorialDoodles: Record<string, Record<number, EdgeDoodleMotif>> = {
   why: { 0: "connection" }, mission: { 0: "path" }, vision: { 0: "bridge" }, goal: { 0: "growth" },
   "about-work": { 0: "conversation" },
-  story: { 2: "connection", 5: "path", 10: "home", 22: "care" },
+  story: { 2: "connection", 5: "path", 6: "home", 8: "care" },
   founder: { 3: "conversation", 6: "connection", 8: "care" },
   "work-1": { 0: "connection" }, "work-2": { 0: "conversation" }, "work-5": { 0: "book" }, "work-8": { 0: "growth" },
   "approach-community": { 0: "connection" }, "approach-design": { 0: "path" }, "approach-grow": { 0: "growth" }, "approach-gets": { 0: "care" },

@@ -73,7 +73,7 @@ export function ParagraphPanels({ children, tone = "blue" }: { children: ReactNo
 
 const emphasisBySource: Record<string, Record<number, string>> = {
   why: { 0: "statement" },
-  story: { 0: "lead", 2: "statement", 5: "question", 7: "statement", 9: "statement", 10: "lead", 13: "refrain", 14: "refrain", 15: "refrain", 16: "refrain", 18: "refrain", 19: "refrain", 20: "refrain", 21: "refrain", 22: "statement" },
+  story: { 0: "lead", 7: "refrain", 8: "statement" },
   "approach-community": { 0: "statement" },
 };
 

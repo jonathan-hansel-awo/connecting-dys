@@ -44,51 +44,51 @@ export const aboutCopy = {
   "values-summary": {
     title: "Our BRIDGE Values",
     paragraphs: [
-      "Our values are represented by the word BRIDGE. They guide how we treat people, how we build relationships, how we make decisions and how we maintain our community.",
+      "The standards that guide how we treat people. BRIDGE represents the values that should be reflected in the way people experience Connecting DYS. They guide our conduct, our interactions and the environment we want to maintain.",
     ],
   },
   "value-B": {
     title: "B – Belonging",
     paragraphs: [
-      "We believe everyone deserves a place where they feel welcomed, accepted and valued.",
-      "We create opportunities for individuals to build relationships, feel part of something and participate without having to prove themselves.",
+      "We want people to feel that they have a place within our community.",
+      "Nobody should feel they have to change who they are, prove their abilities or fit a particular mould to be welcomed.",
     ],
   },
   "value-R": {
     title: "R – Respect",
     paragraphs: [
-      "We respect individual differences, experiences, perspectives and ways of communicating.",
-      "We recognise that no two people experience their DYS journey in exactly the same way. We listen without judgement and value every individual.",
+      "We respect people's choices, boundaries, opinions and individual ways of communicating.",
+      "We recognise that everyone deserves to be treated fairly, listened to and taken seriously.",
     ],
   },
   "value-I": {
     title: "I – Inclusion",
     paragraphs: [
-      "We are committed to creating accessible and inclusive opportunities for participation.",
-      "We recognise different needs, abilities and communication styles and seek to remove unnecessary barriers that prevent people from engaging.",
+      "We recognise that participation does not look the same for everyone.",
+      "We value different ways of taking part and aim to make our activities and opportunities accessible to people with different needs and circumstances.",
     ],
   },
   "value-D": {
     title: "D – Dignity",
     paragraphs: [
-      "We recognise the worth of every individual beyond their challenges, circumstances or diagnosis.",
-      "We protect people's privacy, respect their choices and ensure that everyone is treated with compassion and consideration.",
+      "We recognise each person's independence, privacy and right to make choices about their own experiences.",
+      "We do not reduce anyone to a diagnosis, difficulty or personal circumstance.",
     ],
   },
   "value-G": {
     title: "G – Guardianship",
     paragraphs: [
-      "We recognise our responsibility to nurture, protect and maintain a safe and supportive community.",
-      "We take safeguarding seriously, act responsibly and work to ensure that the spaces we create promote wellbeing, trust and positive relationships.",
+      "We take responsibility for protecting the people who place their trust in Connecting DYS.",
+      "This means taking safeguarding seriously, acting responsibly and maintaining appropriate boundaries.",
     ],
   },
   "value-E": {
     title: "E – Empathy",
     paragraphs: [
-      "We seek to understand before we judge.",
-      "We listen to people's experiences, acknowledge that everyone's journey is different and respond with patience, compassion and understanding.",
+      "We approach people with patience and consideration.",
+      "We recognise that we may not always understand another person's experience, but we can make the effort to listen and respond thoughtfully.",
     ],
   },
 } as const;
 
-export const bridgeClosing = "BRIDGE is more than an acronym. It represents the kind of community we are committed to building and maintaining.";
+export const bridgeClosing = "BRIDGE represents the standards we expect to see in the way our community is treated and cared for.";

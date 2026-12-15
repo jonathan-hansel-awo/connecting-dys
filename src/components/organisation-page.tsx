@@ -39,8 +39,8 @@ export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
           level={1}
           unboxedTitle
           artwork={illustrations[slug as keyof typeof illustrations] ?? <CommunityImage />}
-          interlude={slug === "our-story" ? { after: 8, content: <CommunityImage variant="involvement" /> } : undefined}
-          readingGrids={slug === "our-story" ? [[1, 4], [6, 2], [11, 2]] : slug === "why-we-exist" ? [[1, 4]] : undefined}
+          interlude={slug === "our-story" ? { after: 5, content: <CommunityImage variant="involvement" /> } : undefined}
+          readingGrids={slug === "our-story" ? [[1, 4], [6, 2]] : slug === "why-we-exist" ? [[1, 4]] : undefined}
         />
       ) : (
         <header className="editorial-heading">

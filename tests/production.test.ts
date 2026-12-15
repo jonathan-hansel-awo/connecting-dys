@@ -535,8 +535,9 @@ test("dyslexia follows the other conditions in navigation and condition lists", 
 test("editorial hierarchy, photo variety and native policy disclosures are preserved in the output", () => {
   const story = page("our-story");
   const doc = story.window.document;
-  assert.equal(doc.querySelector("h2.editorial-question")!.textContent, "What happens next?");
-  assert.ok(doc.querySelectorAll(".editorial-statement").length >= 3);
+  assert.ok(doc.querySelector(".editorial-lead"));
+  assert.ok(doc.querySelector(".editorial-refrain"));
+  assert.ok(doc.querySelector(".editorial-statement"));
   const photos = [...doc.querySelectorAll(".community-photo img")].map(img => new URL(img.getAttribute("src")!, "https://example.com").searchParams.get("url"));
   assert.deepEqual(photos, ["/images/shared-reading-cutout.png"]);
   assert.ok(doc.querySelector('.editorial-interlude img[src*="community-library"]'));
