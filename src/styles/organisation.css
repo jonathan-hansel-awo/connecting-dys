@@ -54,6 +54,43 @@
 .organisation-invitation .button { flex-shrink: 0; }
 .organisation-invitation p { margin-bottom: 0; }
 .organisation-page a, .organisation-page p, .organisation-page h1, .organisation-page h2, .organisation-page h3, .organisation-page li, .organisation-page summary { overflow-wrap: anywhere; }
+.our-story { max-width: 900px; margin-inline: auto; }
+.our-story .editorial-heading { padding-block: 0 1.5rem; }
+.our-story .editorial-heading h1 { margin-block-end: 0; }
+.our-story .editorial-brand { width: min(55vw, 290px); justify-self: center; padding: 0; }
+.our-story-panels { gap: clamp(1rem, 3vw, 2rem); margin-block: 0; }
+.our-story-panels .copy-panel { border-radius: 24px; }
+.our-story-panels .copy-panel > :is(p, ul) { max-width: none; }
+.our-story-panels .story-panel-closing { text-align: center; }
+.story-panel-closing p:last-child { font-size: 1.25rem; font-weight: 800; }
+@media screen and (forced-colors: none) {
+  .our-story-panels {
+    --story-blue: color-mix(in srgb, #b8d8e7 78%, var(--reading-background));
+    --story-amber: color-mix(in srgb, #fcd49c 78%, var(--reading-background));
+  }
+  .our-story-panels .copy-panel {
+    background-size: var(--surface-grain-size), 100% 100%;
+    border-color: #b6ccd7;
+  }
+  .story-panel-plain { --panel-mix: 0%; }
+  .our-story-panels .story-panel-blue { background-image: var(--surface-grain-image), linear-gradient(135deg, var(--story-blue), var(--reading-background)); }
+  .our-story-panels .story-panel-amber {
+    background-image: var(--surface-grain-image), linear-gradient(135deg, var(--story-amber), var(--reading-background));
+    border-color: #f6d397;
+  }
+  .our-story-panels .story-panel-slate {
+    --panel-ink: #fff;
+    background-color: #2c4c5c;
+    background-image: var(--surface-grain-image), linear-gradient(135deg, #2c4c5c, #3e6170);
+    border-color: transparent;
+  }
+  .our-story-panels .story-panel-closing { background-image: var(--surface-grain-image), linear-gradient(135deg, var(--story-blue), var(--reading-background), var(--story-amber)); }
+  html[data-theme="dark"] .our-story-panels {
+    --story-blue: color-mix(in srgb, #739fae 18%, var(--reading-background));
+    --story-amber: color-mix(in srgb, #eab85c 16%, var(--reading-background));
+  }
+  html[data-theme="dark"] .our-story-panels .copy-panel { border-color: var(--rule); }
+}
 .community-photo.what-we-do-photo {
   position: relative;
   aspect-ratio: 1;

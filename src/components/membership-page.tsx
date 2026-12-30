@@ -6,7 +6,6 @@ import Link from "next/link";
 import { brand } from "@/content/site";
 import documentCopy from "@/content/document-copy.json";
 import { MembershipInterestForm } from "@/components/membership-interest-form";
-import { InvolvementNavigation } from "@/components/involvement-navigation";
 
 export function MembershipPage() {
   return <main id="main-content" tabIndex={-1} className="organisation-page membership-page wrap">
@@ -14,8 +13,6 @@ export function MembershipPage() {
       <div><p className="eyebrow">Connecting DYS</p><h1>Get Involved</h1><p>{brand.tagline}</p></div>
       <CommunityImage variant="involvement" />
     </header>
-    <InvolvementNavigation current="/get-involved" />
-    <SourcePanel source="young-people" id="young-people-overview" readingGrids={[[0, 4]]} />
     <SourcePanel source="become-part-of-our-community" readingGrids={[[0, 4]]} />
     <div id="register-interest">
       <div className="membership-options">

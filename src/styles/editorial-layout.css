@@ -218,7 +218,6 @@ html[data-theme="dark"] .site-header .brand-link img { background: transparent; 
 .copy-panel.source-refrain { background: transparent; border: 0; border-left: 3px solid var(--reading-accent, var(--brand-teal)); border-radius: 0; box-shadow: none; padding-block: .75rem; }
 .copy-panel .editorial-refrain { font-size: 1.2rem; font-weight: 600; }
 .copy-label { display: block; font-family: var(--reading-heading-font); font-size: 1.1rem; margin-bottom: .5rem; color: var(--panel-accent); }
-.editorial-interlude { padding-block: 2rem; }
 .community-photo { margin: 0; width: min(100%, 26rem); margin-inline: auto; }
 .community-photo img { display: block; width: 100%; height: auto; border-radius: 2rem 2rem .75rem .75rem; border: 1px solid var(--rule); }
 .community-photo figcaption { margin-top: .7rem; font-size: .85rem; color: var(--reading-muted, var(--brand-navy)); }

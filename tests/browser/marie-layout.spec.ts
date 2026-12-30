@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 const readingGridRoutes = [
-  "/our-story", "/why-we-exist", "/purpose-mission-vision", "/values", "/what-we-do",
+  "/why-we-exist", "/purpose-mission-vision", "/values", "/what-we-do",
   "/our-approach", "/support", "/accessibility", "/get-involved",
   "/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia",
 ];
@@ -91,7 +92,7 @@ test("native interest disclosures also open without JavaScript", async ({ browse
   } finally { await context.close(); }
 });
 
-test("reference grids and the new story photo reflow in both themes", async ({ page }, info) => {
+test("reference grids reflow in both themes", async ({ page }, info) => {
   for (const dark of [false, true]) {
     await page.goto("/");
     await page.getByRole("button", { name: "Reading settings", exact: true }).click();
@@ -106,11 +107,33 @@ test("reference grids and the new story photo reflow in both themes", async ({ p
     await expect(page.locator(".condition-impact-list article")).toHaveCount(3);
     await expect(page.locator(".condition-comparison section")).toHaveCount(2);
     await page.screenshot({ path: info.outputPath(dark ? "condition-dark.png" : "condition-light.png"), fullPage: true });
-    await page.goto("/our-story");
-    await expect(page.locator(".community-photo img")).toHaveAttribute("src", /shared-reading-cutout/);
-    await expect(page.locator(".editorial-interlude .community-scene img")).toHaveAttribute("src", /community-library/);
-    await expect(page.locator('img[src*="exploring-books"]')).toHaveCount(0);
+  }
+});
+
+test("the six Our Story panels reflow in both themes", async ({ page }, info) => {
+  await page.goto("/our-story");
+  const logo = page.locator("main img");
+  await expect(logo).toHaveAttribute("src", /dys-embrace-transparent/);
+  await expect.poll(() => logo.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const panels = page.locator(".our-story-panels > .copy-panel");
+  await expect(panels).toHaveCount(6);
+  await expect(panels.nth(3).locator("ul > li")).toHaveCount(4);
+  const positions = await panels.evaluateAll(boxes => boxes.map(box => box.getBoundingClientRect().y));
+  expect(positions).toEqual([...new Set(positions)].sort((a, b) => a - b));
+
+  for (const dark of [false, true]) {
+    await page.getByRole("button", { name: "Reading settings", exact: true }).click();
+    await page.getByRole("checkbox", { name: "Dark mode", exact: true }).setChecked(dark);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", dark ? "dark" : "light");
+    for (const index of [0, 2, 3, 5]) {
+      await expect(panels.nth(index)).toHaveCSS("background-image", /linear-gradient/);
+      await expect(panels.nth(index)).toHaveCSS("background-size", /, 100% 100%$/);
+    }
+    await expect(panels.last()).toHaveCSS("text-align", "center");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    const { violations } = await new AxeBuilder({ page }).include(".our-story").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(violations).toEqual([]);
     await page.screenshot({ path: info.outputPath(dark ? "story-dark.png" : "story-light.png"), fullPage: true });
   }
 });

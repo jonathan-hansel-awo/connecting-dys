@@ -113,7 +113,7 @@ test("story and why we exist stand alone; all four topic pages have local explan
   for (const [route, source] of [["our-story", "story"], ["why-we-exist", "why"]]) {
     const dom = page(route);
     assert.deepEqual([...dom.window.document.querySelectorAll("main [data-source-id]")].map(s => s.getAttribute("data-source-id")), [source]);
-    assert.ok(dom.window.document.querySelector("main .editorial-art img"));
+    assert.ok(dom.window.document.querySelector("main :is(.editorial-art, .editorial-brand) img"));
     dom.window.close();
   }
   for (const route of ["dyspraxia", "dyscalculia", "dysgraphia", "dyslexia"]) {
@@ -136,13 +136,12 @@ test("both menus keep their link order and the hidden Founder’s Message URL st
   assert.equal(navs.length, 2);
   for (const nav of navs) {
     assert.deepEqual([...nav.children].map(el => el.tagName === "DETAILS" ? el.querySelector("summary")!.textContent : el.textContent),
-      ["Home", "About", "Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia", "Get Involved"]);
+      ["Home", "About", "Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia", "Get involved"]);
     assert.deepEqual([...nav.querySelectorAll(":scope > a")].map(a => a.getAttribute("href")),
-      ["/", "/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia"]);
+      ["/", "/dyspraxia", "/dyscalculia", "/dysgraphia", "/dyslexia", "/get-involved"]);
     const groups = [...nav.querySelectorAll(":scope > details")];
     assert.deepEqual(groups.map(group => [...group.querySelectorAll("a")].map(a => a.getAttribute("href"))), [
       ["/our-story", "/about", "/what-we-do", "/our-approach", "/values", "/policies"],
-      ["/get-involved", "/get-involved/volunteer", "/get-involved/community-activities"],
     ]);
     assert.ok(groups.every(group => !group.hasAttribute("open")));
   }
@@ -543,16 +542,12 @@ test("dyslexia follows the other conditions in navigation and condition lists", 
 });
 
 
-test("editorial hierarchy, photo variety and native policy disclosures are preserved in the output", () => {
+test("Our Story uses the word-heart logo and policy disclosures stay native", () => {
   const story = page("our-story");
   const doc = story.window.document;
-  assert.ok(doc.querySelector(".editorial-lead"));
-  assert.ok(doc.querySelector(".editorial-refrain"));
-  assert.ok(doc.querySelector(".editorial-statement"));
-  const photos = [...doc.querySelectorAll(".community-photo img")].map(img => new URL(img.getAttribute("src")!, "https://example.com").searchParams.get("url"));
-  assert.deepEqual(photos, ["/images/shared-reading-cutout.png"]);
-  assert.ok(doc.querySelector('.editorial-interlude img[src*="community-library"]'));
-  assert.equal(doc.querySelectorAll('img[src*="exploring-books"]').length, 0);
+  const images = [...doc.querySelectorAll("main img")].map(img => new URL(img.getAttribute("src")!, "https://example.com").searchParams.get("url"));
+  assert.deepEqual(images, ["/images/dys-embrace-transparent.png"]);
+  assert.equal(doc.querySelectorAll(".our-story-panels .edge-doodle").length, 0);
   story.window.close();
   for (const route of ["privacy", "safeguarding", "complaints", "equality", "cookies", "confidentiality"]) {
     const dom = page(route);
@@ -583,7 +578,7 @@ test("corner illustrations stay decorative, complete and matched to their subjec
   purpose.window.close();
   for (const route of ["about", "our-story", "why-we-exist", "purpose-mission-vision", "our-approach", "what-we-do", "values", "support", "get-involved",   "accessibility", "dyspraxia", "dyscalculia", "dysgraphia", "dyslexia", "policies", "privacy", "safeguarding", "data-retention"]) {
     const dom = page(route);
-    for (const panel of dom.window.document.querySelectorAll("main .copy-panel:not(.condition-sign-grid > li)")) {
+    for (const panel of dom.window.document.querySelectorAll("main .copy-panel:not(.condition-sign-grid > li, .our-story-panels > .copy-panel)")) {
       assert.equal(panel.querySelectorAll(":scope > .edge-doodle, :scope > summary > .edge-doodle").length, 1, `${route}: every content box has one corner illustration`);
     }
     for (const doodle of dom.window.document.querySelectorAll(".edge-doodle")) {
@@ -623,7 +618,9 @@ test("the Lordicon experiment uses the five verified free doodles with credit an
 test("company registration stays in the footer and the public brand is uppercase", () => {
   for (const route of routes) {
     const dom = page(route); const doc = dom.window.document;
-    assert.ok(!/\bConnecting DYS CIC\b/.test(doc.querySelector("main")!.textContent || ""), route);
+    const mainText = doc.querySelector("main")!.textContent || "";
+    assert.doesNotMatch(mainText, /Company Number: 16833399/, route);
+    if (route !== "our-story") assert.doesNotMatch(mainText, /\bConnecting DYS CIC\b/, route);
     assert.ok(!/\bConnecting Dys\b/.test(doc.body.textContent || ""), route);
     assert.match(doc.querySelector(".footer-registration")!.textContent || "", /Connecting DYS CIC is a community-led organisation based in Nottingham, United Kingdom\.Company Number: 16833399 • Registered in England and Wales\./);
     assert.ok(doc.querySelector(".footer-brand img"));

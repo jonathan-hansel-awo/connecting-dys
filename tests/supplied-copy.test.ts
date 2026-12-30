@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { JSDOM } from "jsdom";
 import { backgrounds } from "../src/lib/preferences.ts";
 import { aboutCopy, bridgeClosing } from "../src/content/about-copy.ts";
+import { ourStory } from "../src/content/our-story.ts";
 
 const fingerprints: Record<string, string> = JSON.parse(fs.readFileSync("tests/fixtures/supplied-copy-sha256.json", "utf8"));
 const policySources = JSON.parse(fs.readFileSync("src/content/policy-source-keys.json", "utf8"));
@@ -18,7 +19,7 @@ const routeSources: Record<string, string[]> = {
   "what-we-do": ["work-intro", ...Array.from({ length: 6 }, (_, i) => `work-${i + 1}`), "how-we-bring-it-together"],
   "our-approach": ["approach-intro", ...Array.from({ length: 5 }, (_, i) => `approach-${i + 1}`), "commitment"],
   values: ["values-summary", ...[..."BRIDGE"].map(letter => `value-${letter}`)],
-  "get-involved": ["young-people", "become-part-of-our-community", "support-our-community"],
+  "get-involved": ["become-part-of-our-community", "support-our-community"],
   "get-involved/volunteer": ["volunteer", "your-experience"],
   "get-involved/community-activities": ["community-activities"],
   support: ["support-peer", "support-family", "support-workshops", "support-forums"],
@@ -62,6 +63,17 @@ test("full-length editorial and policy copy stays intact on its dedicated pages"
     for (const source of sources) {
       const panel = doc.querySelector(`[data-source-id="${source}"]`);
       assert.ok(panel, `${route}: missing ${source}`);
+      if (source === "story") {
+        assert.equal(panel.querySelector("h1")?.textContent, ourStory.title);
+        const boxes = [...panel.querySelectorAll(".copy-panel")];
+        assert.equal(boxes.length, 6);
+        assert.deepEqual(boxes.map(box => [...box.querySelectorAll("p, li")].map(node => node.textContent)),
+          ourStory.panels.map(({ blocks }) => blocks.flatMap(block => block.items ?? [block.text])));
+        assert.equal(boxes[3].querySelectorAll("ul > li").length, 4);
+        assertLegacySection(panel, supplied[source], source, true);
+        seen.add(source);
+        continue;
+      }
       const current = documentCopy[source];
       if (current) {
         const expected = [current.title, ...current.blocks.flatMap(block => block.type === "list" ? block.items : [block.text])];

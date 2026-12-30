@@ -73,7 +73,6 @@ export function ParagraphPanels({ children, tone = "blue" }: { children: ReactNo
 
 const emphasisBySource: Record<string, Record<number, string>> = {
   why: { 0: "statement" },
-  story: { 0: "lead", 7: "refrain", 8: "statement" },
   "approach-community": { 0: "statement" },
 };
 
@@ -91,8 +90,8 @@ function groupReadingPanels(panels: ReactNode[], grids: readonly ReadingGrid[]) 
   return [...grouped, ...panels.slice(next)];
 }
 
-export function SourcePanel({ source, level = 2, tone = "blue", id, children, artwork, collapsible = false, initiallyOpen = false, interlude, unboxedTitle = false, readingGrids = [] }: {
-  source: string; level?: 1 | 2 | 3; tone?: string; id?: string; children?: ReactNode; artwork?: ReactNode; collapsible?: boolean; initiallyOpen?: boolean; interlude?: { after: number; content: ReactNode }; unboxedTitle?: boolean;
+export function SourcePanel({ source, level = 2, tone = "blue", id, children, artwork, collapsible = false, initiallyOpen = false, unboxedTitle = false, readingGrids = [] }: {
+  source: string; level?: 1 | 2 | 3; tone?: string; id?: string; children?: ReactNode; artwork?: ReactNode; collapsible?: boolean; initiallyOpen?: boolean; unboxedTitle?: boolean;
   readingGrids?: readonly ReadingGrid[];
 }) {
   const section = sourceCopy[source];
@@ -113,7 +112,7 @@ export function SourcePanel({ source, level = 2, tone = "blue", id, children, ar
         <SourceBlocks blocks={group} headingLevel={level + 1} emphasis={emphasis} />
       </div>;
       const content = i === 0 && artwork && !unboxedTitle ? <div className="illustrated-source-header">{panel}<div className="editorial-art">{artwork}</div></div> : panel;
-      return <div className="source-beat" key={i}>{content}{interlude?.after === i && <div className="editorial-interlude">{interlude.content}</div>}</div>;
+      return <div className="source-beat" key={i}>{content}</div>;
     }), collapsible ? [] : readingGrids)}
     {section.table && <div className={`copy-panel panel-${tone} has-edge-doodle`}><EdgeDoodle motif="document" /><div className="retention-scroll" role="region" aria-label={section.title} tabIndex={0}>
       <table className="retention-table"><thead><tr>{section.table[0].map(cell => <th scope="col" key={cell}>{cell}</th>)}</tr></thead>

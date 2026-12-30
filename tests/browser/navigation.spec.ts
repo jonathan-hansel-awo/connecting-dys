@@ -24,8 +24,8 @@ test("desktop shows the links and smaller screens open them with Menu", async ({
 
   const about = nav.locator(":scope > details").filter({ hasText: /^About/ });
   const summary = about.locator("summary");
-  await expect(nav.locator(":scope > details > summary")).toHaveText(["About", "Get Involved"]);
-  await expect(nav.locator(":scope > a")).toHaveText(["Home", "Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia"]);
+  await expect(nav.locator(":scope > details > summary")).toHaveText(["About"]);
+  await expect(nav.locator(":scope > a")).toHaveText(["Home", "Dyspraxia", "Dyscalculia", "Dysgraphia", "Dyslexia", "Get involved"]);
   for (const link of await nav.locator(":scope > a").all()) await expect(link).toBeVisible();
   await expect(about).not.toHaveAttribute("open");
   await summary.press("Enter");
@@ -175,8 +175,8 @@ test("Get involved combines the illustration, forms and contact details", async 
   await page.goto("/get-involved");
   await expect(page.locator("main:visible h1")).toHaveText("Get Involved");
   await expect(page.locator(".membership-page .community-scene img")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Young People", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "What Can I Expect?", exact: true })).toBeVisible();
+  await expect(page.locator("#young-people-overview")).toHaveCount(0);
+  await expect(page.locator('main a[href^="/get-involved/"]')).toHaveCount(0);
   await expect(page.locator("main:visible form")).toHaveCount(2);
   for (const form of await page.locator("main:visible form").all()) {
     await expect(form).toHaveAttribute("action", "/api/form-submissions");
@@ -217,22 +217,21 @@ test("Get involved combines the illustration, forms and contact details", async 
   await page.screenshot({ path: info.outputPath("get-involved-combined.png"), fullPage: true });
 });
 
-test("Get Involved opens its subpages and keeps each destination in the local navigation", async ({ page }) => {
+test("Get Involved links straight to membership and its old subpage URLs still work", async ({ page }) => {
   await page.goto("/");
+  const nav = await openNavigation(page);
+  const involvement = nav.getByRole("link", { name: "Get involved", exact: true });
+  await expect(involvement).toHaveAttribute("href", "/get-involved");
+  await involvement.press("Enter");
+  await expect(page).toHaveURL("/get-involved");
+  await expect((await openNavigation(page)).getByRole("link", { name: "Get involved", exact: true })).toHaveAttribute("aria-current", "page");
+
   const entries = [
     ["Volunteer with Us", "/get-involved/volunteer"],
     ["Our Community Activities", "/get-involved/community-activities"],
-    ["Get Involved", "/get-involved"],
   ];
   for (const [label, path] of entries) {
-    const nav = await openNavigation(page);
-    const group = nav.locator(":scope > details:last-child");
-    await group.locator("summary").press("Enter");
-    const link = group.getByRole("link", { name: label, exact: true });
-    await expect(link).toHaveAttribute("href", path);
-    const dropdown = await group.locator(".nav-dropdown").boundingBox();
-    expect(dropdown!.x + dropdown!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
-    await link.click();
+    await page.goto(path);
     await expect(page).toHaveURL(path);
     await expect(page.locator("main:visible h1")).toHaveText(label);
     const local = page.getByRole("navigation", { name: "Get involved pages", exact: true });

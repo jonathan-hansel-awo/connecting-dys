@@ -3,11 +3,11 @@ import Link from "next/link";
 import { BackgroundDoodles } from "@/components/background-doodles";
 import { BridgeArtwork } from "@/components/bridge-artwork";
 import { CommunityImage } from "@/components/community-image";
-import { CommunityPhoto } from "@/components/community-photo";
 import { EdgeDoodle } from "@/components/edge-doodle";
-import { ParagraphPanels, SourcePanel, SourcePanels } from "@/components/source-panel";
+import { ParagraphPanels, SourceBlocks, SourcePanel, SourcePanels } from "@/components/source-panel";
 import { aboutOverview, bridgeClosing } from "@/content/about-copy";
 import { organisationPages, type OrganisationSlug } from "@/content/organisation";
+import { ourStory } from "@/content/our-story";
 import { aboutLinks, brand } from "@/content/site";
 
 const valueSources = ["value-B", "value-R", "value-I", "value-D", "value-G", "value-E"];
@@ -16,7 +16,6 @@ const openingPair = [[0, 2]] as const;
 export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
   const page = organisationPages[slug];
   const illustrations = {
-    "our-story": <CommunityPhoto />,
     "what-we-do": (
       <figure className="community-photo what-we-do-photo">
         <Image
@@ -33,14 +32,29 @@ export function OrganisationPage({ slug }: { slug: OrganisationSlug }) {
 
   return (
     <main id="main-content" tabIndex={-1} className={`organisation-page wrap${slug === "about" ? " about-page" : ""}`}>
-      {"source" in page ? (
+      {slug === "our-story" ? (
+        <section className="our-story" data-source-id="story" aria-labelledby="our-story-title">
+          <header className="editorial-heading">
+            <div><h1 id="our-story-title">{ourStory.title}</h1></div>
+            <figure className="editorial-brand">
+              <Image src={brand.logo} alt="Connecting DYS word-heart logo with two embracing figures" width={1330} height={1182} sizes="(max-width: 760px) 55vw, 290px" />
+            </figure>
+          </header>
+          <div className="copy-panels our-story-panels">
+            {ourStory.panels.map(({ tone, blocks }) => (
+              <div className={`copy-panel story-panel-${tone}`} key={blocks[0].text}>
+                <SourceBlocks blocks={blocks} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : "source" in page ? (
         <SourcePanel
           source={page.source}
           level={1}
           unboxedTitle
           artwork={illustrations[slug as keyof typeof illustrations] ?? <CommunityImage />}
-          interlude={slug === "our-story" ? { after: 5, content: <CommunityImage variant="involvement" /> } : undefined}
-          readingGrids={slug === "our-story" ? [[1, 4], [6, 2]] : slug === "why-we-exist" ? [[1, 4]] : undefined}
+          readingGrids={slug === "why-we-exist" ? [[1, 4]] : undefined}
         />
       ) : (
         <header className="editorial-heading">
