@@ -5,6 +5,8 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CookieNotice } from "@/components/cookie-notice";
 import { preferenceBootstrap } from "@/lib/preferences";
+import { brand } from "@/content/site";
+import { homeTitle, siteUrl } from "@/lib/seo";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import "../styles/surfaces.css";
@@ -42,13 +44,12 @@ const nunitoSans = localFont({
   fallback: ["Arial"],
 });
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   title: {
-    default: "Connecting DYS | A home for every DYS mind.",
-    template: "%s | Connecting DYS",
+    default: homeTitle,
+    template: `%s | ${brand.name}`,
   },
   icons: { icon: "/brand/word-heart-favicon.png" },
-  description:
-    "A home for every DYS mind. Connecting DYS is building a community for teenagers and young adults navigating dyspraxia, dyscalculia, dysgraphia and dyslexia.",
 };
 export default function RootLayout({
   children,

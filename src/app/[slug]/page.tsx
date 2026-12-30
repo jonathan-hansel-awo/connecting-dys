@@ -7,6 +7,8 @@ import { OrganisationPage } from "@/components/organisation-page";
 import { organisationPages, type OrganisationSlug } from "@/content/organisation";
 import { brand, differences } from "@/content/site";
 import { policies } from "@/content/policies";
+import { readingPages, readingRedirects } from "@/content/reading-pages";
+import { pageMetadata } from "@/lib/seo";
 import { PolicyPage } from "@/components/policy-page";
 import { BridgeArtwork } from "@/components/bridge-artwork";
 import { CommunityImage } from "@/components/community-image";
@@ -15,31 +17,29 @@ import { PathsToBelongingSection } from "@/features/paths-to-belonging/section";
 import { DysConnections } from "@/components/dys-connections";
 import { SourcePanel, SourcePanels, ParagraphPanels } from "@/components/source-panel";
 
-const pages = [...Object.keys(organisationPages), ...Object.keys(policies), "policies", "paths-to-belonging", "founders-message", "membership", "support", "contact", "accessibility"];
-const titles: Record<string, string> = {
-  ...Object.fromEntries(Object.entries(organisationPages).map(([slug, page]) => [slug, page.label])),
-  support: "Information & Support", contact: "Contact Connecting DYS", accessibility: "Accessibility Statement", membership: "Register Your Interest", "paths-to-belonging": "Paths to Belonging", policies: "Our Policies",
-  ...Object.fromEntries(Object.entries(policies).map(([slug, policy]) => [slug, policy.title])),
-};
-export function generateStaticParams() { return [...pages, ...differences.map(d => d.slug)].map(slug => ({ slug })); }
+export function generateStaticParams() {
+  return [...readingPages.keys(), ...readingRedirects.keys()].map(slug => ({ slug }));
+}
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const difference = differences.find(d => d.slug === slug);
-  return { title: difference?.name || titles[slug], description: difference?.description || organisationPages[slug as OrganisationSlug]?.intro || policies[slug]?.intro };
+  const page = readingPages.get(slug);
+  if (page) return pageMetadata(`/${slug}`, page.title, page.description);
+  if (readingRedirects.has(slug)) return {};
+  notFound();
 }
 export default async function ReadingPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const target = readingRedirects.get(slug);
+  if (target) redirect(target);
+  const page = readingPages.get(slug);
+  if (!page) notFound();
   const difference = differences.find(d => d.slug === slug);
-  if (!difference && !pages.includes(slug)) notFound();
-  if (slug === "founders-message") redirect("/our-story");
-  if (slug === "membership") redirect("/get-involved#register-interest");
-  if (slug === "contact") redirect("/get-involved#contact");
   if (slug === "policies" || Object.hasOwn(policies, slug)) return <PolicyPage slug={slug} />;
   if (difference) return <DifferencePage difference={difference} />;
   if (slug === "paths-to-belonging") return <main id="main-content" tabIndex={-1} className="game-page"><div className="wrap"><header className="editorial-heading"><div><h1>A little path to connection</h1></div></header></div><PathsToBelongingSection /><BackgroundDoodles /></main>;
   if (Object.hasOwn(organisationPages, slug)) return <OrganisationPage slug={slug as OrganisationSlug} />;
   return <main id="main-content" tabIndex={-1} className="reading-page wrap">
-    <header className="editorial-heading"><div><h1>{titles[slug]}</h1></div>{slug === "support" ? <CommunityImage /> : slug === "accessibility" ? <BridgeArtwork /> : null}</header>
+    <header className="editorial-heading"><div><h1>{page.title}</h1></div>{slug === "support" ? <CommunityImage /> : slug === "accessibility" ? <BridgeArtwork /> : null}</header>
     {slug === "support" && (
       <>
         <SourcePanels

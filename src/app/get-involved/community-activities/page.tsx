@@ -1,12 +1,17 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { ImageIcon } from "lucide-react";
 import { BackgroundDoodles } from "@/components/background-doodles";
 import { InvolvementNavigation } from "@/components/involvement-navigation";
 import { SourcePanel } from "@/components/source-panel";
 import documentCopy from "@/content/document-copy.json";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: documentCopy["community-activities"].title };
+export const metadata = pageMetadata(
+  "/get-involved/community-activities",
+  documentCopy["community-activities"].title,
+  "Explore the kinds of community gatherings, creative activities and workshops Connecting DYS hopes to develop with members.",
+  { index: false },
+);
 
 export default function CommunityActivitiesPage() {
   return (

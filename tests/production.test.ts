@@ -43,6 +43,61 @@ function page(route = "") {
   );
 }
 
+test("public pages have unique search snippets and share canonical URLs with the sitemap", () => {
+  const sitemap = new JSDOM(fs.readFileSync(path.join(built, "sitemap.xml.body"), "utf8"), { contentType: "text/xml" });
+  const home = page();
+  const origin = new URL(home.window.document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href).origin;
+  const unlisted = new Set(["get-involved/volunteer", "get-involved/community-activities"]);
+  const expected = routes.filter(route => !unlisted.has(route)).map(route => `${origin}/${route}`);
+  assert.deepEqual([...sitemap.window.document.querySelectorAll("url > loc")].map(el => el.textContent).sort(), expected.sort());
+  sitemap.window.close();
+  home.window.close();
+
+  const robots = fs.readFileSync(path.join(built, "robots.txt.body"), "utf8");
+  assert.ok(robots.includes("User-Agent: *\nAllow: /\nDisallow: /api/\n"));
+  assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+
+  const descriptions = new Set<string>();
+  for (const route of routes) {
+    const dom = page(route);
+    const { head, title } = dom.window.document;
+    const meta = (selector: string) => head.querySelector(selector)?.getAttribute("content");
+    const canonical = head.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]');
+    assert.equal(canonical.length, 1, route);
+    assert.equal(new URL(canonical[0].href).href, `${origin}/${route}`, route);
+    const description = meta('meta[name="description"]');
+    assert.ok(description && !descriptions.has(description), route);
+    descriptions.add(description);
+    assert.equal(meta('meta[property="og:url"]'), canonical[0].getAttribute("href"), route);
+    assert.equal(meta('meta[property="og:title"]'), title, route);
+    assert.equal(meta('meta[property="og:description"]'), description, route);
+    assert.equal(meta('meta[name="twitter:card"]'), "summary_large_image", route);
+    const image = meta('meta[property="og:image"]');
+    assert.ok(image && fs.existsSync(path.join("public", new URL(image).pathname)), route);
+    assert.equal(meta('meta[name="twitter:image"]'), image, route);
+    assert.equal(meta('meta[name="robots"]'), unlisted.has(route) ? "noindex, follow" : undefined, route);
+    dom.window.close();
+  }
+});
+
+test("homepage structured data connects the site and organisation on the canonical origin", () => {
+  const dom = page();
+  const doc = dom.window.document;
+  const canonical = new URL(doc.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href);
+  const data = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent || "");
+  assert.equal(data["@context"], "https://schema.org");
+  const [organisation, website] = data["@graph"];
+  assert.equal(organisation["@type"], "Organization");
+  assert.equal(organisation.legalName, "Connecting DYS CIC");
+  assert.equal(organisation.url, canonical.href);
+  assert.equal(organisation.logo, new URL("/images/dys-embrace-transparent.png", canonical).href);
+  assert.equal(website["@type"], "WebSite");
+  assert.equal(website.inLanguage, "en-GB");
+  assert.equal(website.url, canonical.href);
+  assert.equal(website.publisher["@id"], organisation["@id"]);
+  dom.window.close();
+});
+
 test("previous logo sources remain intact and the selected word-heart identity is used consistently", () => {
   const hash = createHash("sha256")
     .update(fs.readFileSync("public/brand/connecting_dys_logo.png"))
@@ -618,7 +673,9 @@ test("the Lordicon experiment uses the five verified free doodles with credit an
 test("company registration stays in the footer and the public brand is uppercase", () => {
   for (const route of routes) {
     const dom = page(route); const doc = dom.window.document;
-    const mainText = doc.querySelector("main")!.textContent || "";
+    const main = doc.querySelector("main")!.cloneNode(true) as HTMLElement;
+    main.querySelectorAll('script[type="application/ld+json"]').forEach(script => script.remove());
+    const mainText = main.textContent || "";
     assert.doesNotMatch(mainText, /Company Number: 16833399/, route);
     if (route !== "our-story") assert.doesNotMatch(mainText, /\bConnecting DYS CIC\b/, route);
     assert.ok(!/\bConnecting Dys\b/.test(doc.body.textContent || ""), route);

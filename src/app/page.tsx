@@ -6,6 +6,34 @@ import { HeroDysEmbrace } from "@/components/hero-dys-embrace";
 import { HomeStoryMotion } from "@/components/home-story-motion";
 import { PathsToBelongingSection } from "@/features/paths-to-belonging/section";
 import { FinalePath } from "@/components/finale-path";
+import { brand } from "@/content/site";
+import { homeDescription, homeTitle, pageMetadata, siteUrl } from "@/lib/seo";
+
+export const metadata = pageMetadata("/", homeTitle, homeDescription);
+
+const organisationId = new URL("/#organisation", siteUrl).href;
+const siteStructuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": organisationId,
+      name: brand.name,
+      legalName: "Connecting DYS CIC",
+      url: siteUrl.href,
+      logo: new URL(brand.logo, siteUrl).href,
+      description: homeDescription,
+    },
+    {
+      "@type": "WebSite",
+      "@id": new URL("/#website", siteUrl).href,
+      name: brand.name,
+      url: siteUrl.href,
+      inLanguage: "en-GB",
+      publisher: { "@id": organisationId },
+    },
+  ],
+};
 
 const principles = [
   { tone: "blue", text: "Community over isolation" },
@@ -17,6 +45,10 @@ const principles = [
 export default function HomePage() {
   return (
     <main id="main-content" tabIndex={-1} data-home-story className="calm-home">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(siteStructuredData).replace(/</g, "\\u003c") }}
+      />
       <HomeStoryMotion />
       <section
         className="hero welcome-hero wrap surface-paper"

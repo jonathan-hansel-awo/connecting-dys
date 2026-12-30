@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { BackgroundDoodles } from "@/components/background-doodles";
 import { EdgeDoodle } from "@/components/edge-doodle";
@@ -6,8 +5,14 @@ import { InvolvementNavigation } from "@/components/involvement-navigation";
 import { SourcePanel } from "@/components/source-panel";
 import { VolunteerInterestForm } from "@/components/volunteer-interest-form";
 import documentCopy from "@/content/document-copy.json";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: documentCopy.volunteer.title };
+export const metadata = pageMetadata(
+  "/get-involved/volunteer",
+  documentCopy.volunteer.title,
+  "Learn how you can help Connecting DYS and register your interest in volunteering your time and skills.",
+  { index: false },
+);
 
 export default function VolunteerPage() {
   return (
